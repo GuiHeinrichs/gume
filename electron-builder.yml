@@ -1,0 +1,55 @@
+# Instalador do Gume para Windows (NSIS). Uso: npm run instalador  ·  só a pasta, sem instalador: npm run empacotar
+# O motor (engine/) roda num processo à parte e chama Python e ffmpeg pelo caminho: ele vai fora do .asar,
+# em resources/, junto com os recursos (assets/) e o playwright-core que ele usa para publicar.
+# ffmpeg, yt-dlp, Python (Whisper, Demucs) e o Chrome não vão no pacote: o app usa os da máquina (Ajustes).
+appId: local.gume.app
+productName: Gume
+copyright: © 2026 Gume
+directories:
+  output: dist
+  buildResources: build
+files:
+  - out/**
+  - package.json
+asar: true
+extraResources:
+  - from: engine
+    to: engine
+    filter:
+      - '**/*'
+      - '!**/__pycache__/**'
+      - '!**/*.pyc'
+  - from: assets
+    to: assets
+  - from: node_modules/playwright-core
+    to: node_modules/playwright-core
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+  # ícone e dados da marca no Gume.exe (sem certificado: edita, mas não assina)
+  icon: build/icon.ico
+  signAndEditExecutable: true
+nsis:
+  # assistente com a marca: boas-vindas, pasta, progresso e "abrir o Gume" no fim (artes geradas por scripts/marca.mjs)
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  installerIcon: build/icon.ico
+  uninstallerIcon: build/icon.ico
+  installerHeaderIcon: build/icon.ico
+  installerSidebar: build/installerSidebar.bmp
+  uninstallerSidebar: build/uninstallerSidebar.bmp
+  installerHeader: build/installerHeader.bmp
+  # multi-idioma com uma língua só: é o único jeito de o electron-builder montar o assistente em pt-BR (sem ele, força en_US)
+  installerLanguages: [pt_BR]
+  multiLanguageInstaller: true
+  createDesktopShortcut: always
+  createStartMenuShortcut: true
+  runAfterFinish: true
+  deleteAppDataOnUninstall: false
+  # com um disco D:, a pasta sugerida é D:\Gume\app (o perfil fica em D:\Gume\perfil, fora do C:)
+  include: build/instalador.nsh
+  shortcutName: Gume
+  uninstallDisplayName: Gume
+  artifactName: Gume-${version}-instalador.${ext}

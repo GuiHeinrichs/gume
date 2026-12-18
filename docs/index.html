@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gume: da live de três horas ao corte de trinta segundos</title>
+  <meta name="description" content="App de desktop de código aberto para canais de cortes no TikTok: acha o que está viralizando, aponta os melhores momentos de um vídeo longo, monta o vertical 9:16 com gancho e legenda e agenda o post.">
+  <meta name="theme-color" content="#5552db">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:title" content="Gume: da live de três horas ao corte de trinta segundos">
+  <meta property="og:description" content="App de desktop de código aberto para canais de cortes no TikTok. Roda no seu PC, com a sua chave de IA.">
+  <!-- Troque pelo endereço final do site se o repositório tiver outro nome. -->
+  <meta property="og:image" content="https://guiheinrichs.github.io/gume/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="img/icone-256.png">
+  <link rel="preload" href="fontes/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="estilo.css">
+  <!-- Antes de pintar: marca que há script e aplica o tema que a pessoa escolheu (se escolheu). -->
+  <script>
+    document.documentElement.classList.add('js');
+    try {
+      var t = localStorage.getItem('gume.tema');
+      if (t === 'claro' || t === 'escuro') document.documentElement.dataset.tema = t;
+    } catch (e) {}
+  </script>
+</head>
+<body>
+  <!-- Ícones da Lucide (ISC), os mesmos do app, num só lugar. -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-sol" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+    <symbol id="i-lua" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></symbol>
+    <symbol id="i-radar" viewBox="0 0 24 24"><path d="M19.07 4.93A10 10 0 0 0 6.99 3.34"/><path d="M4 6h.01"/><path d="M2.29 9.62a10 10 0 1 0 19.02-1.27"/><path d="M16.24 7.76a6 6 0 1 0-8.01 8.91"/><path d="M12 18h.01"/><path d="M17.99 11.66a6 6 0 0 1-2.22 5.01"/><circle cx="12" cy="12" r="2"/><path d="m13.41 10.59 5.66-5.66"/></symbol>
+    <symbol id="i-ondas" viewBox="0 0 24 24"><path d="M2 10v3"/><path d="M6 6v11"/><path d="M10 3v18"/><path d="M14 8v7"/><path d="M18 5v13"/><path d="M22 10v3"/></symbol>
+    <symbol id="i-tesoura" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><path d="M8.12 8.12 12 12"/><path d="M20 4 8.12 15.88"/><circle cx="6" cy="18" r="3"/><path d="M14.8 14.8 20 20"/></symbol>
+    <symbol id="i-agenda" viewBox="0 0 24 24"><path d="M16 2v3"/><path d="M17 15.5v1.7l1 .625"/><path d="M21 8.936V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.935"/><path d="M3 9h9.873"/><path d="M8 2v3"/><circle cx="17" cy="17" r="5"/></symbol>
+    <symbol id="i-grafico" viewBox="0 0 24 24"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></symbol>
+    <symbol id="i-escudo" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-disco" viewBox="0 0 24 24"><path d="M10 16h.01"/><path d="M2.212 11.577a2 2 0 0 0-.212.896V18a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5.527a2 2 0 0 0-.212-.896L18.55 5.11A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><path d="M21.946 12.013H2.054"/><path d="M6 16h.01"/></symbol>
+    <symbol id="i-chave" viewBox="0 0 24 24"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/></symbol>
+    <symbol id="i-janela" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M14 4v4"/><path d="M18 4v4"/><path d="M2 8h20"/></symbol>
+    <symbol id="i-ferramenta" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"/></symbol>
+    <symbol id="i-brilho" viewBox="0 0 24 24"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/></symbol>
+    <symbol id="i-certo" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-github" viewBox="0 0 16 16"><path fill="currentColor" stroke="none" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></symbol>
+  </svg>
+
+  <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+  <header class="topo" id="topo">
+    <a class="marca" href="#inicio" aria-label="Gume, início">
+      <svg viewBox="0 0 96 96" width="34" height="34" aria-hidden="true">
+        <defs>
+          <linearGradient id="marca-fundo" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#6A68EC"/>
+            <stop offset="1" stop-color="#4744C6"/>
+          </linearGradient>
+        </defs>
+        <rect width="96" height="96" rx="24" fill="url(#marca-fundo)"/>
+        <g transform="translate(1 -4)" stroke-linejoin="round" stroke-width="5">
+          <path d="M34 22L68.35 44.33L34 54.78Z" fill="#fff" stroke="#fff"/>
+          <path d="M34 54.78L68.35 44.33L74 48L34 74Z" fill="#FFD60A" stroke="#FFD60A" transform="translate(2 6.6)"/>
+        </g>
+      </svg>
+      <span>Gume</span>
+    </a>
+    <nav class="topo-nav" aria-label="Seções da página">
+      <a href="#caminho">Como funciona</a>
+      <a href="#assistente">Assistente</a>
+      <a href="#regras">Regras</a>
+      <a href="#instalar">Instalar</a>
+    </nav>
+    <div class="topo-acoes">
+      <button class="tema" type="button" id="tema" aria-label="Mudar para o tema escuro" title="Mudar o tema">
+        <svg class="icone" aria-hidden="true"><use href="#i-lua" id="tema-icone"/></svg>
+      </button>
+      <a class="botao botao-tinta botao-p" href="https://github.com/GuiHeinrichs/gume" data-repo="">
+        <svg class="icone" aria-hidden="true"><use href="#i-github"/></svg>
+        GitHub
+      </a>
+    </div>
+  </header>
+
+  <div class="abertura" id="inicio">
+    <div class="abertura-campo">
+      <div class="abertura-grade largura">
+        <div class="abertura-texto">
+          <a class="novidade entra" style="--i: 0" href="#regras">
+            <svg class="icone" aria-hidden="true"><use href="#i-brilho"/></svg>
+            Novo: o Revisor de regras da conta
+          </a>
+          <h1 class="entra" style="--i: 1">Da live de três horas ao corte de trinta segundos.</h1>
+          <p class="chamada entra" style="--i: 2">O Gume é um app de desktop, de código aberto, para quem toca um canal de cortes no TikTok. Ele acha o que está viralizando, aponta os melhores momentos de um vídeo longo, monta o vertical com gancho e legenda e agenda o post.</p>
+          <div class="acoes entra" style="--i: 3">
+            <a class="botao botao-fio" href="https://github.com/GuiHeinrichs/gume/releases" data-repo="/releases">Baixar para Windows</a>
+            <a class="botao botao-vidro" href="https://github.com/GuiHeinrichs/gume" data-repo="">Ver o código</a>
+          </div>
+          <ul class="provas entra" style="--i: 4">
+            <li><svg class="icone" aria-hidden="true"><use href="#i-certo"/></svg>Código aberto, licença MIT</li>
+            <li><svg class="icone" aria-hidden="true"><use href="#i-certo"/></svg>Roda no seu PC, sem servidor</li>
+            <li><svg class="icone" aria-hidden="true"><use href="#i-certo"/></svg>Windows 10 e 11</li>
+          </ul>
+        </div>
+
+        <div class="palco entra" style="--i: 3" id="palco">
+          <div class="palco-flutua">
+            <div class="celular">
+              <div class="quadro" role="img" aria-label="Exemplo de corte vertical tocando: a câmera do streamer em cima, o jogo embaixo, o gancho na emenda e a legenda palavra por palavra.">
+                <div class="quadro-cam"><span class="quadro-rotulo">câmera do streamer</span></div>
+                <div class="quadro-jogo">
+                  <div class="quadro-ceu"><i class="quadro-sol"></i></div>
+                  <div class="quadro-chao"></div>
+                  <span class="quadro-rotulo">jogo</span>
+                </div>
+                <p class="quadro-gancho" id="gancho">O ASSALTO DEU RUIM</p>
+                <p class="quadro-legenda" id="legenda"><span class="dita">corre,</span> <span class="dita">corre,</span> <span class="falada">corre!</span></p>
+                <span class="quadro-tempo" id="duracao">0:31</span>
+                <div class="quadro-barra"><i id="barra"></i></div>
+              </div>
+            </div>
+          </div>
+          <div class="ficha ficha-regras" aria-hidden="true">
+            <span class="ficha-icone ficha-verde"><svg class="icone"><use href="#i-escudo"/></svg></span>
+            <span><b>Regras conferidas</b>2 cumpridas</span>
+          </div>
+          <div class="ficha ficha-fila" aria-hidden="true">
+            <span class="ficha-icone ficha-tinta"><svg class="icone"><use href="#i-agenda"/></svg></span>
+            <span><b>Agendado</b>amanhã, 12:00</span>
+          </div>
+        </div>
+
+        <div class="trilha entra" style="--i: 5">
+          <div class="trilha-cabeca">
+            <span>Uma live de 3 h 02 min</span>
+            <span>4 momentos encontrados. Escolha um.</span>
+          </div>
+          <div class="trilha-faixa" id="faixa">
+            <div class="ondas" id="ondas" aria-hidden="true"></div>
+            <div class="agulha" id="agulha" aria-hidden="true"></div>
+            <button class="momento" type="button" style="--x: 23%" aria-pressed="false" aria-label="Momento em 0:42:10, corte de 29 segundos"><span>0:42</span></button>
+            <button class="momento" type="button" style="--x: 42.5%" aria-pressed="true" aria-label="Momento em 1:17:45, corte de 31 segundos"><span>1:17</span></button>
+            <button class="momento" type="button" style="--x: 65%" aria-pressed="false" aria-label="Momento em 1:58:02, corte de 34 segundos"><span>1:58</span></button>
+            <button class="momento" type="button" style="--x: 86%" aria-pressed="false" aria-label="Momento em 2:36:30, corte de 27 segundos"><span>2:36</span></button>
+          </div>
+          <p class="trilha-leitura" id="leitura" aria-live="polite"><b>1:17:45</b> É o trecho mais repetido da live. Vira um corte de 31 segundos.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <main id="conteudo">
+    <section class="secao largura" id="caminho">
+      <h2 data-revelar>O caminho de um corte</h2>
+      <p class="sub" data-revelar style="--i: 1">Cinco telas, na ordem em que o trabalho acontece. Cada uma entrega o material pronto para a seguinte.</p>
+
+      <ol class="caminho" data-revelar>
+        <li data-revelar style="--i: 1">
+          <h3><svg class="icone" aria-hidden="true"><use href="#i-radar"/></svg>Radar</h3>
+          <p>Mostra o que está subindo agora no YouTube Shorts e nos perfis do TikTok que você acompanha, e tira o raio-X dos melhores para virar pauta.</p>
+        </li>
+        <li data-revelar style="--i: 2">
+          <h3><svg class="icone" aria-hidden="true"><use href="#i-ondas"/></svg>Momentos</h3>
+          <p>Você cola o link de uma live. O Gume cruza os trechos mais repetidos, os picos de volume, o chat e a fala, e aponta o que vale cortar.</p>
+        </li>
+        <li class="passo-corte" data-revelar style="--i: 3">
+          <h3><svg class="icone" aria-hidden="true"><use href="#i-tesoura"/></svg>Corte</h3>
+          <p>Monta o vertical 9:16 com a webcam em cima, o jogo embaixo, o gancho na tela e a legenda palavra por palavra. Vídeo gringo ganha legenda ou dublagem em português.</p>
+        </li>
+        <li data-revelar style="--i: 4">
+          <h3><svg class="icone" aria-hidden="true"><use href="#i-agenda"/></svg>Fila</h3>
+          <p>Cada corte recebe um horário e vai agendado para o TikTok, com legenda, hashtags e o crédito do criador que aparece no vídeo.</p>
+        </li>
+        <li data-revelar style="--i: 5">
+          <h3><svg class="icone" aria-hidden="true"><use href="#i-grafico"/></svg>Desempenho</h3>
+          <p>Lê os números da conta e devolve o que aprendeu: o que funcionou entra nas próximas sugestões e na ordem dos momentos.</p>
+        </li>
+      </ol>
+
+      <div class="telas">
+        <h3 class="telas-titulo" data-revelar>O app por dentro</h3>
+        <div class="janela" data-revelar style="--i: 1">
+          <div class="janela-barra">
+            <span class="janela-marca" aria-hidden="true"><img src="favicon.svg" width="20" height="20" alt="">Gume</span>
+            <div class="telas-abas" role="tablist" aria-label="Telas do Gume">
+              <button class="aba" type="button" role="tab" id="aba-hoje" aria-controls="tela-hoje" aria-selected="true">Hoje</button>
+              <button class="aba" type="button" role="tab" id="aba-radar" aria-controls="tela-radar" aria-selected="false" tabindex="-1">Radar</button>
+              <button class="aba" type="button" role="tab" id="aba-fila" aria-controls="tela-fila" aria-selected="false" tabindex="-1">Fila</button>
+              <button class="aba" type="button" role="tab" id="aba-desempenho" aria-controls="tela-desempenho" aria-selected="false" tabindex="-1">Desempenho</button>
+            </div>
+            <svg class="janela-botoes" viewBox="0 0 74 12" width="74" height="12" aria-hidden="true"><path d="M2 6h10M33 1.5h9v9h-9zM63 1.5l9 9M72 1.5l-9 9"/></svg>
+          </div>
+
+          <figure class="tela" id="tela-hoje" role="tabpanel" aria-labelledby="aba-hoje">
+            <div class="tela-rolo">
+              <picture>
+                <source srcset="img/hoje-escuro.webp" media="(prefers-color-scheme: dark)">
+                <img src="img/hoje-claro.webp" data-tela="hoje" width="1280" height="640" alt="Tela Hoje do Gume: cortes prontos, posts na fila, o próximo passo sugerido e os próximos horários.">
+              </picture>
+            </div>
+            <figcaption>O painel do dia: o que está pronto, o próximo passo e os horários que vêm pela frente.</figcaption>
+          </figure>
+
+          <figure class="tela" id="tela-radar" role="tabpanel" aria-labelledby="aba-radar">
+            <div class="tela-rolo">
+              <picture>
+                <source srcset="img/radar-escuro.webp" media="(prefers-color-scheme: dark)">
+                <img src="img/radar-claro.webp" data-tela="radar" width="1280" height="640" loading="lazy" alt="Tela Radar do Gume: lista dos vídeos que mais sobem, com views por hora e quanto cada um passou da média do canal.">
+              </picture>
+            </div>
+            <figcaption>Os vídeos que mais sobem, com a velocidade em views por hora e quanto cada um fugiu da curva do próprio canal.</figcaption>
+          </figure>
+
+          <figure class="tela" id="tela-fila" role="tabpanel" aria-labelledby="aba-fila">
+            <div class="tela-rolo">
+              <picture>
+                <source srcset="img/fila-escuro.webp" media="(prefers-color-scheme: dark)">
+                <img src="img/fila-claro.webp" data-tela="fila" width="1280" height="640" loading="lazy" alt="Tela Fila do Gume: a semana com os posts agendados e a lista de cortes prontos sem horário.">
+              </picture>
+            </div>
+            <figcaption>A semana de posts. Corte pronto sem horário recebe a sugestão do próximo livre.</figcaption>
+          </figure>
+
+          <figure class="tela" id="tela-desempenho" role="tabpanel" aria-labelledby="aba-desempenho">
+            <div class="tela-rolo">
+              <picture>
+                <source srcset="img/desempenho-escuro.webp" media="(prefers-color-scheme: dark)">
+                <img src="img/desempenho-claro.webp" data-tela="desempenho" width="1280" height="640" loading="lazy" alt="Tela Desempenho do Gume: views somadas, mediana por post e a curva de views a cada leitura.">
+              </picture>
+            </div>
+            <figcaption>Os números de cada leitura da conta e o que eles ensinaram.</figcaption>
+          </figure>
+        </div>
+        <p class="telas-nota">As capturas usam dados de exemplo e acompanham o tema da página, como o app acompanha o do Windows.</p>
+      </div>
+    </section>
+
+    <section class="secao secao-dupla largura" id="assistente">
+      <div class="secao-texto">
+        <h2 data-revelar>Ou peça em português</h2>
+        <p data-revelar style="--i: 1">O Assistente faz o caminho inteiro numa conversa. Ele usa as mesmas funções das telas: procura virais, lê um link, escolhe o momento, renderiza o corte e deixa na fila.</p>
+        <p data-revelar style="--i: 2">Publicar, agendar e apagar um post só acontecem com o seu clique num cartão de confirmação. Quem preferir pode ligar o modo automático e deixar a conta andar sozinha.</p>
+      </div>
+
+      <div class="conversa" data-revelar role="img" aria-label="Exemplo de conversa: a pessoa pede o corte do melhor momento de uma live, agendado para amanhã ao meio-dia. O Assistente lê o link, analisa os momentos, renderiza o corte, confere as regras e mostra um cartão pedindo o clique para agendar.">
+        <p class="fala">corta o melhor momento da live de ontem e agenda pra amanhã ao meio-dia</p>
+        <ul class="passos">
+          <li style="--i: 0"><b>Lendo o link</b> <span>3 h 02 min de live</span></li>
+          <li style="--i: 1"><b>Analisando os momentos</b> <span>4 candidatos</span></li>
+          <li style="--i: 2"><b>Renderizando o corte</b> <span>31 s, webcam e jogo</span></li>
+          <li style="--i: 3"><b>Conferindo as regras</b> <span>2 cumpridas</span></li>
+        </ul>
+        <div class="pedido">
+          <p class="selo selo-amarelo">Precisa do seu clique</p>
+          <p class="pedido-oque">Agendar no TikTok para amanhã, 12:00</p>
+          <p class="pedido-titulo">O ASSALTO DEU RUIM</p>
+          <div class="pedido-botoes">
+            <span class="faz-de-botao faz-de-botao-tinta">Agendar</span>
+            <span class="faz-de-botao">Cancelar</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="secao secao-dupla secao-invertida largura" id="regras">
+      <div class="secao-texto">
+        <h2 data-revelar>As regras da sua conta, conferidas antes de publicar</h2>
+        <p data-revelar style="--i: 1">Escreva do seu jeito o que todo corte deve seguir. A IA lê as regras antes de sugerir um gancho ou uma legenda, e o Revisor olha o vídeo pronto, quadro a quadro.</p>
+        <p data-revelar style="--i: 2">Regra de trava quebrada segura a publicação até você corrigir, quase sempre com um clique, ou decidir seguir mesmo assim. O juiz é uma IA e pode errar; a palavra final é sua.</p>
+      </div>
+
+      <div class="revisor" id="revisor" data-estado="quebra" data-revelar>
+        <p class="revisor-regra"><svg class="icone" aria-hidden="true"><use href="#i-escudo"/></svg>Nunca colocar texto em cima da câmera do streamer.</p>
+        <div class="revisor-corpo">
+          <div class="mapa" aria-hidden="true">
+            <div class="mapa-cam">câmera</div>
+            <div class="mapa-jogo">jogo</div>
+            <div class="mapa-risco"></div>
+            <div class="mapa-gancho">gancho</div>
+          </div>
+          <div class="veredito" aria-live="polite">
+            <div id="veredito-quebra">
+              <p class="selo selo-vermelho">Quebra a regra</p>
+              <p class="veredito-texto">O gancho entra 116 px na câmera do streamer. A publicação fica segura até resolver.</p>
+              <p class="veredito-correcao">Correção sugerida: gancho abaixo da câmera.</p>
+            </div>
+            <div id="veredito-cumpre" hidden>
+              <p class="selo selo-verde">Cumpre a regra</p>
+              <p class="veredito-texto">O gancho ficou todo abaixo da câmera. O corte pode seguir para a fila.</p>
+            </div>
+            <button class="botao botao-tinta botao-p" type="button" id="corrigir">Aplicar correção</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="secao largura" id="maquina">
+      <h2 data-revelar>Roda no seu PC, com as suas contas</h2>
+      <p class="sub" data-revelar style="--i: 1">Não existe conta Gume nem servidor nosso no meio do caminho.</p>
+      <dl class="fatos">
+        <div data-revelar style="--i: 0">
+          <svg class="icone" aria-hidden="true"><use href="#i-disco"/></svg>
+          <dt>Seus arquivos ficam com você</dt>
+          <dd>Vídeos, banco de dados e conversas moram numa pasta que você escolhe no primeiro uso.</dd>
+        </div>
+        <div data-revelar style="--i: 1">
+          <svg class="icone" aria-hidden="true"><use href="#i-chave"/></svg>
+          <dt>Sua chave de IA</dt>
+          <dd>As sugestões, o Revisor e o Assistente usam o Claude pela sua chave da Anthropic, guardada cifrada pelo Windows. O que a IA precisa ler vai direto do seu PC para a API.</dd>
+        </div>
+        <div data-revelar style="--i: 2">
+          <svg class="icone" aria-hidden="true"><use href="#i-janela"/></svg>
+          <dt>TikTok pelo navegador</dt>
+          <dd>A publicação passa pelo TikTok Studio, num Chrome com perfil separado e a sua sessão. Por padrão o Gume preenche o post e espera você clicar em Publicar.</dd>
+        </div>
+        <div data-revelar style="--i: 3">
+          <svg class="icone" aria-hidden="true"><use href="#i-ferramenta"/></svg>
+          <dt>Ferramentas da máquina</dt>
+          <dd>O Gume usa o ffmpeg, o yt-dlp, o Python (para o Whisper, que transcreve as falas) e o Chrome que já estão instalados. Em Ajustes ele mostra o que falta.</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="secao largura" id="instalar">
+      <h2 data-revelar>Instalar</h2>
+      <div class="instalar">
+        <div class="instalar-lado" data-revelar style="--i: 1">
+          <h3>Pelo instalador</h3>
+          <p>Baixe o instalador mais recente na página de versões e siga o assistente. O guia de primeiro acesso mostra o que falta configurar.</p>
+          <p class="aviso">O instalador ainda não é assinado. O Windows mostra o aviso do SmartScreen na primeira vez: escolha "Mais informações" e depois "Executar assim mesmo".</p>
+          <a class="botao botao-tinta" href="https://github.com/GuiHeinrichs/gume/releases" data-repo="/releases">Abrir a página de versões</a>
+        </div>
+        <div class="instalar-lado" data-revelar style="--i: 2">
+          <h3>Pelo código</h3>
+          <p>Com o Node 24 instalado:</p>
+          <div class="codigo">
+            <pre><code id="comandos">git clone <span data-clone>https://github.com/GuiHeinrichs/gume.git</span>
+cd <span data-pasta>gume</span>
+npm install
+npm run dev</code></pre>
+            <button class="codigo-copiar" type="button" id="copiar">Copiar</button>
+          </div>
+          <p><code>npm run conferir</code> roda o lint, os tipos e os testes. <code>npm run instalador</code> gera o instalador.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="secao secao-final largura" id="contribuir">
+      <div class="fecho" data-revelar>
+        <h2>O código é aberto. Entre.</h2>
+        <p class="fecho-texto">O Gume nasceu numa conta de cortes de GTA 6 e cresceu até virar app. Relate um problema, sugira uma tela ou mande um pull request.</p>
+        <div class="acoes">
+          <a class="botao botao-fio" href="https://github.com/GuiHeinrichs/gume" data-repo="">Abrir o repositório</a>
+          <a class="botao botao-vidro" href="https://github.com/GuiHeinrichs/gume/issues" data-repo="/issues">Relatar um problema</a>
+        </div>
+        <p class="feito-com">Electron, React e TypeScript na janela. Node, ffmpeg, yt-dlp e Whisper no motor. SQLite no disco.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="rodape">
+    <div class="largura rodape-dentro">
+      <p class="rodape-marca">
+        <img src="favicon.svg" width="28" height="28" alt="">
+        <span>Gume</span>
+      </p>
+      <p class="rodape-nota">Você responde pelo que publica. Dê o crédito ao criador, respeite os direitos de quem aparece no vídeo e as regras do TikTok. O Gume não tem vínculo com o TikTok, o YouTube ou a Anthropic. Código sob a <a href="https://github.com/GuiHeinrichs/gume/blob/main/LICENSE" data-repo="/blob/main/LICENSE">licença MIT</a>.</p>
+    </div>
+  </footer>
+
+  <script src="site.js" defer></script>
+</body>
+</html>

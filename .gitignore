@@ -1,0 +1,36 @@
+output/
+data/analises/*/video.*
+data/momentos/*/audio.*
+data/quadros/
+data/transcricoes/*.audio.*
+*.part
+
+# dependências e builds
+node_modules/
+out/
+dist/
+release/
+
+# mídia e dados pesados ou da conta (ficam só na máquina)
+data/fontes/
+data/publicar/
+data/desempenho/
+data/dublagem/
+*.mp4
+*.wav
+*.mp3
+*.m4a
+*.webm
+.claude/settings.local.json
+
+# perfil do app em desenvolvimento
+.gume/
+
+# de cada máquina ou de cada conta: ficam fora do repositório público
+config.json
+data/
+reports/
+research_notes/
+CLAUDE.md
+CLAUDE.local.md
+.claude/
