@@ -80,8 +80,9 @@ export function useAutomacao(ativo = true): Automacao {
       chamar('assistente:ajustes').then((a) => guardar({ publicarSozinho: a.publicarSozinho })),
       chamar('desempenho:abrir').then((d) => guardar({ leituraDiaria: d.automatica })),
       chamar('motor:diagnostico').then((d) => {
-        const faltando = d.itens.filter((i) => i.problema).map((i) => i.nome);
-        guardar({ ferramentas: { prontas: d.itens.length - faltando.length, total: d.itens.length, faltando } });
+        const precisa = d.itens.filter((i) => !i.opcional);
+        const faltando = precisa.filter((i) => i.problema).map((i) => i.nome);
+        guardar({ ferramentas: { prontas: precisa.length - faltando.length, total: precisa.length, faltando } });
       }),
     ];
     void Promise.allSettled(leituras).then((r) => {
@@ -137,7 +138,7 @@ export function useAutomacao(ativo = true): Automacao {
       porque: 'ffmpeg renderiza, yt-dlp baixa, Whisper transcreve e o Chrome publica.',
       estado: f === null ? 'Conferindo…' : f.faltando.length === 0 ? `${plural(f.total, 'ferramenta encontrada', 'ferramentas encontradas')}` : `Falta: ${f.faltando.join(', ')}`,
       pronto: f === null ? null : f.faltando.length === 0,
-      destino: { tela: 'ajustes', aba: 'ferramentas', rotulo: 'Ver ferramentas' },
+      destino: { tela: 'ajustes', aba: 'ferramentas', rotulo: 'Instalar o que falta' },
     },
     {
       id: 'chave',

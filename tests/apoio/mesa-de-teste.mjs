@@ -30,7 +30,8 @@ ${legenda}
 - [x] Tenho direito de usar essa fonte (gameplay própria ou criador que libera cortes, com crédito)
 `;
 
-export function montarMesa(raiz) {
+// agendadoPara: o horário do corte que está na fila (quem usa o relógio de verdade passa uma data à frente).
+export function montarMesa(raiz, { agendadoPara = '2026-12-09 9:00' } = {}) {
   const escrever = (rel, conteudo) => {
     const arquivo = path.join(raiz, rel);
     fs.mkdirSync(path.dirname(arquivo), { recursive: true });
@@ -82,7 +83,7 @@ export function montarMesa(raiz) {
     titulo: 'PEDIU UMA BIKE PRA LUCIA',
     fonte: 'Live do Cellbit (https://www.youtube.com/watch?v=def)',
     legenda: '"Lucia, resolve aí pra mim" 🚲 Ela resolveu...\n\n🎮 @cellbitlives',
-    status: 'agendado para 2026-12-09 9:00 (enviado em 2026-12-02 12:21)',
+    status: `agendado para ${agendadoPara} (enviado em 2026-12-02 12:21)`,
   }));
   escrever('output/2026-12-02_cellbit-bike/corte.mp4', 'video');
 

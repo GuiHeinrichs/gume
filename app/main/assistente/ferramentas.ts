@@ -613,7 +613,7 @@ export function ferramentasDoAssistente(ctx: ContextoDasFerramentas): BetaRunnab
     definir(ctx, {
       nome: 'editar_fontes_do_radar',
       descricao:
-        'Muda onde o Radar procura. Mande só o que muda; cada lista substitui a anterior. consultas: buscas no YouTube; hashtags: de Shorts, sem #; canais: canais de Shorts do YouTube (@canal); perfis: perfis do TikTok (sem @; a busca por hashtag do TikTok não funciona, por isso o radar olha perfis — confira antes com conferir_perfis); filtro: expressão do tema (vazio = "gta").',
+        'Muda onde o Radar procura. Mande só o que muda; cada lista substitui a anterior. consultas: buscas no YouTube; hashtags: de Shorts, sem #; canais: canais de Shorts do YouTube (@canal); perfis: perfis do TikTok (sem @; a busca por hashtag do TikTok não funciona, por isso o radar olha perfis — confira antes com conferir_perfis); filtro: expressão do tema (vazio = sem filtro, entra tudo o que as fontes trouxerem).',
       entrada: z.object({
         consultas: z.array(z.string().min(1)).max(20).optional(),
         hashtags: z.array(z.string().min(1)).max(20).optional(),

@@ -23,7 +23,9 @@ fs.mkdirSync(capturas, { recursive: true });
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gume-e2e-'));
 const perfil = path.join(tmp, 'perfil');
 const trabalho = path.join(tmp, 'trabalho');
-const mesa = montarMesa(path.join(tmp, 'mesa'));
+const semanaQueVem = new Date(Date.now() + 7 * 86400000);
+const dois = (n) => String(n).padStart(2, '0');
+const mesa = montarMesa(path.join(tmp, 'mesa'), { agendadoPara: `${semanaQueVem.getFullYear()}-${dois(semanaQueVem.getMonth() + 1)}-${dois(semanaQueVem.getDate())} 9:00` });
 
 // Um vídeo de verdade para o editor: 20 s, 1920 × 1080, com som.
 const video = path.join(tmp, 'gravacao de teste.mp4');
@@ -164,6 +166,10 @@ try {
   await janela.locator('#ferramenta-whisperPython').waitFor();
   assert.equal(await janela.locator('#ferramenta-whisperPython').inputValue(), 'D:\\whisper\\python.exe');
   await janela.getByText(/Falta encontrar: .*Whisper/).waitFor();
+  // o que falta tem instalação num clique (aqui só se confere o botão: instalar mexeria na máquina); a dublagem é opcional
+  assert.equal(await janela.getByRole('button', { name: 'Instalar o que falta' }).isEnabled(), true);
+  assert.doesNotMatch(await janela.locator('.ferramentas-resumo strong').innerText(), /Dublagem/);
+  await foto(janela, 'ferramentas');
   assert.equal(await janela.locator('#ferramenta-ffmpeg').count(), 0);
   await janela.getByRole('button', { name: 'Alterar o caminho de ffmpeg' }).click();
   await janela.locator('#ferramenta-ffmpeg').waitFor();

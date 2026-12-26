@@ -571,7 +571,7 @@ function Post({ corte, post, mudarPost }: { corte: CorteEditor; post: CamposDoPo
         <textarea className="cp" id="ed-post-legenda" rows={4} value={post.legenda} maxLength={4000} onChange={(e) => mudarPost({ legenda: e.target.value })} />
       </Campo>
       <Campo rotulo="Hashtags" id="ed-post-hashtags">
-        <input className="cp" id="ed-post-hashtags" value={post.hashtags} maxLength={600} onChange={(e) => mudarPost({ hashtags: e.target.value })} placeholder="#gta6 #gtavi" />
+        <input className="cp" id="ed-post-hashtags" value={post.hashtags} maxLength={600} onChange={(e) => mudarPost({ hashtags: e.target.value })} placeholder="#cortes #live" />
       </Campo>
       <AjudaDaIa.Post corte={corte} aoEscolher={(sugestao) => mudarPost(sugestao)} />
       <div className="kv">

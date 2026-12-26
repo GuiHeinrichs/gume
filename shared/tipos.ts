@@ -160,10 +160,11 @@ export type TipoTarefa =
   | 'publicacao'
   | 'desempenho'
   | 'radar'
-  | 'raio-x';
+  | 'raio-x'
+  | 'instalacao';
 
 export interface AlvoTarefa {
-  tipo: 'corte' | 'fonte' | 'radar' | 'conta' | 'post';
+  tipo: 'corte' | 'fonte' | 'radar' | 'conta' | 'post' | 'ferramentas';
   id: number;
 }
 
@@ -779,7 +780,7 @@ export interface FontesDoRadar {
   canais: string[];
   /** Perfis do TikTok monitorados, sem @. */
   perfis: string[];
-  /** Expressão que diz o que é do tema da conta (vazio = "gta"). */
+  /** Expressão que diz o que é do tema da conta (vazio = sem filtro). */
   filtro: string;
 }
 
@@ -795,9 +796,9 @@ export interface PerfilConferido {
   existe: boolean;
   nome: string | null;
   posts: number;
-  /** % dos posts recentes que são do tema da conta. */
+  /** % dos posts recentes que são do tema da conta, ou null quando não há filtro de tema. */
   temaPct: number | null;
-  /** Posts do tema nos últimos 14 dias. */
+  /** Posts do tema (ou todos, sem filtro) nos últimos 14 dias. */
   recentes: number;
   mediana: number | null;
   medianaDoTema: number | null;

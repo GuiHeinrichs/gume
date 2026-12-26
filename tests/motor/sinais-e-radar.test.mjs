@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { avg, movingAvg, movingSum, nearest, robustZ } from '../../engine/momentos/sinais.mjs';
-import { medir, pontuar } from '../../engine/radar/pontuacao.mjs';
+import { filtroDeTema, medir, pontuar } from '../../engine/radar/pontuacao.mjs';
 
 describe('sinais de momento', () => {
   it('robustZ destaca só o que foge da mediana, limitado e levado para 0..1', () => {
@@ -27,6 +27,14 @@ describe('sinais de momento', () => {
   it('nearest acha o mais próximo dentro da tolerância', () => {
     expect(nearest([1, 5, 9], 6, 2)).toBe(5);
     expect(nearest([1, 5, 9], 3, 1)).toBeNull();
+  });
+});
+
+describe('filtro de tema do radar', () => {
+  it('vazio não filtra nada; preenchido, ignora maiúsculas', () => {
+    for (const vazio of [undefined, null, '', '  ']) expect(filtroDeTema(vazio)).toBeNull();
+    expect(filtroDeTema('minecraft|hardcore')?.test('MINECRAFT ao vivo')).toBe(true);
+    expect(filtroDeTema('minecraft')?.test('gta 6')).toBe(false);
   });
 });
 

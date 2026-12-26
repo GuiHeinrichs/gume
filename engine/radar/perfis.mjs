@@ -2,6 +2,7 @@
 //
 // args: _ = perfis (com ou sem @) · n · json
 import { entrada, falhar, ytFlat, pool, median, fmtNum, fmtAge } from '../nucleo/index.mjs';
+import { filtroDeTema } from './pontuacao.mjs';
 
 export const perfis = entrada(async function perfis(args, ctx) {
   const users = args._.map((u) => u.replace(/^@/, '').trim()).filter(Boolean);
@@ -11,23 +12,23 @@ export const perfis = entrada(async function perfis(args, ctx) {
   const n = Number(args.n ?? 20);
   const now = Date.now() / 1000;
   // Tema da conta: ajuste radar.perfil_regex (ou, na falta dele, o filtro do radar).
-  const tema = new RegExp(ctx.config.radar?.perfil_regex || ctx.config.radar?.filter_regex || 'gta', 'i');
-  const isGta = (t) => tema.test(t || '');
+  // Sem nenhum dos dois não há o que medir: temaPct fica null e os números valem para todos os posts.
+  const tema = filtroDeTema(ctx.config.radar?.perfil_regex || ctx.config.radar?.filter_regex);
 
   const rows = await pool(users, 3, async (u) => {
     const es = await ytFlat(`https://www.tiktok.com/@${u}`, n);
     if (!es.length) return { u, ok: false };
-    const gta = es.filter((e) => isGta(e.title || e.description));
+    const doTema = tema ? es.filter((e) => tema.test(e.title || e.description || '')) : es;
     const ts = es.map((e) => e.timestamp).filter(Boolean).sort((a, b) => b - a);
-    const recentGta = gta.filter((e) => e.timestamp && now - e.timestamp < 14 * 86400);
+    const recentes = doTema.filter((e) => e.timestamp && now - e.timestamp < 14 * 86400);
     return {
       u,
       ok: true,
       posts: es.length,
-      gtaPct: gta.length / es.length,
-      gtaRecentes: recentGta.length,
+      temaPct: tema ? doTema.length / es.length : null,
+      temaRecentes: recentes.length,
       medViews: median(es.map((e) => e.view_count)),
-      medViewsGta: median(gta.map((e) => e.view_count)),
+      medViewsTema: median(doTema.map((e) => e.view_count)),
       ultimoPost: ts[0] ? (now - ts[0]) / 3600 : null,
       porSemana: ts.length > 1 ? (ts.length - 1) / Math.max((ts[0] - ts[ts.length - 1]) / (7 * 86400), 1 / 7) : null,
       nome: es[0]?.uploader || es[0]?.channel || u,
@@ -37,7 +38,7 @@ export const perfis = entrada(async function perfis(args, ctx) {
   if (args.json) {
     ctx.log(JSON.stringify(rows, null, 2));
   } else {
-    ctx.log('| perfil | status | % GTA | GTA últimos 14d | views (mediana) | views GTA | posts/sem | último post |');
+    ctx.log('| perfil | status | % do tema | do tema, 14 dias | views (mediana) | views do tema | posts/sem | último post |');
     ctx.log('|---|---|---|---|---|---|---|---|');
     for (const r of rows) {
       if (!r.ok) {
@@ -45,7 +46,7 @@ export const perfis = entrada(async function perfis(args, ctx) {
         continue;
       }
       ctx.log(
-        `| @${r.u} | ok | ${Math.round(r.gtaPct * 100)}% | ${r.gtaRecentes} | ${fmtNum(r.medViews)} | ${fmtNum(r.medViewsGta)} | ${r.porSemana ? r.porSemana.toFixed(1) : '-'} | ${fmtAge(r.ultimoPost)} |`
+        `| @${r.u} | ok | ${r.temaPct == null ? '-' : Math.round(r.temaPct * 100) + '%'} | ${r.temaRecentes} | ${fmtNum(r.medViews)} | ${fmtNum(r.medViewsTema)} | ${r.porSemana ? r.porSemana.toFixed(1) : '-'} | ${fmtAge(r.ultimoPost)} |`
       );
     }
   }

@@ -62,6 +62,10 @@ export interface ItemDiagnostico {
   caminho: string | null;
   /** Mensagem pronta para a pessoa quando a ferramenta não foi encontrada. */
   problema: string | null;
+  /** O app faz tudo sem ela, menos um recurso à parte (a dublagem). */
+  opcional: boolean;
+  /** O app sabe instalar sozinho. */
+  instalavel: boolean;
 }
 
 export interface DiagnosticoMotor {
@@ -85,6 +89,8 @@ export interface Contrato {
   'pasta:definir': C<{ pasta: string }, EstadoInicial>;
 
   'motor:diagnostico': C<void, DiagnosticoMotor>;
+  /** Põe na fila a instalação das ferramentas que faltam. */
+  'motor:instalar': C<void, Tarefa>;
   'ajustes:ferramentas': C<void, AjustesFerramentas>;
   'ajustes:gravarFerramentas': C<AjustesFerramentas, AjustesFerramentas>;
 
@@ -260,6 +266,7 @@ export const CANAIS = [
   'sistema:escolher',
   'pasta:definir',
   'motor:diagnostico',
+  'motor:instalar',
   'ajustes:ferramentas',
   'ajustes:gravarFerramentas',
   'ia:estado',

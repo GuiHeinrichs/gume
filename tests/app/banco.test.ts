@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { aplicarFerramentas, ferramentasDoMotor, gravarConfigMotor, lerConfigMotor } from '../../app/main/banco/ajustes';
+import { aplicarFerramentas, aplicarWhisperInstalado, ferramentasDoMotor, gravarConfigMotor, lerConfigMotor } from '../../app/main/banco/ajustes';
 import { Banco, horaLocal, VERSAO_DO_ESQUEMA } from '../../app/main/banco/banco';
 import { resumoDeHoje } from '../../app/main/banco/cortes';
 import { gravarCamera, gravarCriador, listarCriadores, removerCamera, removerCriador } from '../../app/main/banco/criadores';
@@ -234,6 +234,14 @@ describe('importação da mesa de cortes', () => {
     expect(listarCriadores(b).find((c) => c.nome === 'Cellbit')!.credito).toBe('@cellbit');
     expect(b.uma<{ n: number }>('select count(*) as n from metricas')?.n).toBe(2);
     expect(b.uma<{ n: number }>('select count(*) as n from posts')?.n).toBe(4);
+  });
+
+  it('o Whisper instalado pelo app troca só o ambiente, sem mexer no modelo escolhido', () => {
+    const config = { radar: { days: 3 }, whisper: { python: 'velho', home: 'velha', model: 'large-v3', models_dir: 'D:\\modelos' } };
+    expect(aplicarWhisperInstalado(config, { python: 'novo', home: 'nova' })).toEqual({
+      radar: { days: 3 },
+      whisper: { python: 'novo', home: 'nova', model: 'large-v3', models_dir: 'D:\\modelos' },
+    });
   });
 
   it('os ajustes da mesa completam os do app, sem trocar o que o app já tem', () => {

@@ -1,5 +1,6 @@
 // Tarefas que o app pode pedir ao processo do motor (engine/processo.mjs), pelo nome.
 import { diagnostico, testarGpu } from '../nucleo/diagnostico.mjs';
+import { instalarFerramentas } from '../nucleo/instalar.mjs';
 import { lerMesa } from '../importacao/mesa.mjs';
 import { falaDosTrechos, folhaDeQuadros, renderizarCorte, sondarFonte, tirarQuadro } from './corte.mjs';
 import { analisarFonte, analisarLink, baixarFonte, infoDoLink } from './momentos.mjs';
@@ -9,6 +10,7 @@ import { conferirPost, contaTikTok, editarPost, entrarNoTikTok, excluirPost, fix
 export const TAREFAS = {
   diagnostico,
   testarGpu,
+  instalarFerramentas,
   lerMesa,
   renderizarCorte,
   falaDosTrechos,

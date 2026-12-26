@@ -33,6 +33,7 @@ import { esquemasDaFila, iniciarColetaDiaria, tratadoresDaFila, usarPublicadorDe
 import { arquivoDeMidia, esquemasDeCorte, tratadoresDeCorte } from './tratadores/corte';
 import { esquemasDeIa, tratadoresDeIa, usarClienteDeTeste } from './tratadores/ia';
 import { esquemasDeMomentos, tratadoresDeMomentos } from './tratadores/momentos';
+import { instalarFerramentas } from './tratadores/ferramentas';
 import { esquemasDeRegras, tratadoresDeRegras } from './tratadores/regras';
 
 app.setName('Gume');
@@ -229,6 +230,7 @@ function registrarTratadores(): void {
       },
 
       'motor:diagnostico': diagnosticoDoMotor,
+      'motor:instalar': instalarFerramentas,
       'ajustes:ferramentas': () => ferramentasDoMotor(lerConfigMotor(bancoAtual())),
       'ajustes:gravarFerramentas': (ferramentas) => {
         const b = bancoAtual();

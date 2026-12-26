@@ -110,7 +110,7 @@ export const tratadoresDoRadar: Pick<Tratadores, Canais> = {
   'radar:fontes': (fontes) => {
     const banco = bancoAtual();
     try {
-      new RegExp(fontes.filtro || 'gta', 'i');
+      new RegExp(fontes.filtro, 'i');
     } catch {
       throw new ErroDeUso('O filtro de tema não é uma expressão válida.');
     }
@@ -127,10 +127,10 @@ export const tratadoresDoRadar: Pick<Tratadores, Canais> = {
         existe: p.ok === true,
         nome: p.nome ? String(p.nome) : null,
         posts: Number(p.posts ?? 0),
-        temaPct: p.gtaPct == null ? null : Math.round(Number(p.gtaPct) * 100),
-        recentes: Number(p.gtaRecentes ?? 0),
+        temaPct: p.temaPct == null ? null : Math.round(Number(p.temaPct) * 100),
+        recentes: Number(p.temaRecentes ?? 0),
         mediana: p.medViews == null ? null : Number(p.medViews),
-        medianaDoTema: p.medViewsGta == null ? null : Number(p.medViewsGta),
+        medianaDoTema: p.medViewsTema == null ? null : Number(p.medViewsTema),
         porSemana: p.porSemana == null ? null : Math.round(Number(p.porSemana) * 10) / 10,
         ultimoPostHoras: p.ultimoPost == null ? null : Math.round(Number(p.ultimoPost)),
       }),

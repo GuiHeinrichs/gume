@@ -49,6 +49,11 @@ export function ferramentasDoMotor(config: ConfigMotor): AjustesFerramentas {
   };
 }
 
+/** Aponta o Whisper para o ambiente que o app instalou, mantendo o modelo e a pasta de modelos escolhidos. */
+export function aplicarWhisperInstalado(config: ConfigMotor, w: { python: string; home: string }): ConfigMotor {
+  return { ...config, whisper: { ...secao(config, 'whisper'), python: w.python, home: w.home } };
+}
+
 /** Devolve o config com as ferramentas trocadas, sem tocar no resto (buscas, estilo do corte...). */
 export function aplicarFerramentas(config: ConfigMotor, f: AjustesFerramentas): ConfigMotor {
   return {

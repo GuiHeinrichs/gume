@@ -1,7 +1,7 @@
 ﻿; Textos do assistente de instalação (em UTF-8 com BOM, para o NSIS ler os acentos).
 !ifndef BUILD_UNINSTALLER
   !define MUI_FINISHPAGE_TITLE "O Gume está pronto"
-  !define MUI_FINISHPAGE_TEXT "O Gume foi instalado. No primeiro uso ele pergunta onde guardar o seu trabalho (sugere uma pasta no disco D:, longe do C:).$\r$\n$\r$\nffmpeg, yt-dlp, Python e Chrome continuam sendo os da sua máquina: confira em Ajustes."
+  !define MUI_FINISHPAGE_TEXT "O Gume foi instalado. No primeiro uso ele pergunta onde guardar o seu trabalho (sugere uma pasta no disco D:, longe do C:).$\r$\n$\r$\nSe faltar ffmpeg, yt-dlp, Whisper ou Chrome, o app instala para você em Ajustes, Ferramentas."
 !endif
 
 !macro customWelcomePage

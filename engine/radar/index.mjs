@@ -8,7 +8,7 @@ import {
   entrada, ytFlat, ytInfo, pool, median, ensureDir, stamp,
   fmtNum, fmtTime, fmtAge,
 } from '../nucleo/index.mjs';
-import { medir, pontuar } from './pontuacao.mjs';
+import { filtroDeTema, medir, pontuar } from './pontuacao.mjs';
 
 export const radar = entrada(async function radar(args, ctx) {
   const cfg = ctx.config.radar;
@@ -132,10 +132,10 @@ export const radar = entrada(async function radar(args, ctx) {
     }
   });
 
-  // Métricas (só conteúdo de GTA: perfis monitorados também postam outras coisas)
-  const relevant = new RegExp(cfg.filter_regex || 'gta', 'i');
+  // Métricas (só conteúdo do tema, quando há filtro: perfis monitorados também postam outras coisas)
+  const doTema = filtroDeTema(cfg.filter_regex);
   let rows = [...cands.values()].filter((c) => {
-    if (!relevant.test(`${c.title} ${(c.tags || []).join(' ')}`)) return false;
+    if (doTema && !doTema.test(`${c.title} ${(c.tags || []).join(' ')}`)) return false;
     if (c.platform === 'youtube' && !c.enriched) return false;
     if (!c.timestamp || !c.views) return false;
     if ((now - c.timestamp) / 86400 > days) return false;

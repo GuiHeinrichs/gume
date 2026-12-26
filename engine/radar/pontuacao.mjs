@@ -1,5 +1,11 @@
 // Métricas e pontuação do radar. Funções puras: recebem as linhas e o instante atual (segundos).
 
+// Expressão do tema da conta. Vazia = null: sem filtro, tudo o que as fontes trouxerem entra.
+export function filtroDeTema(expressao) {
+  const e = String(expressao || '').trim();
+  return e ? new RegExp(e, 'i') : null;
+}
+
 // Acrescenta a cada vídeo: idade em horas, views por hora, engajamento e outlier
 // (views ÷ mediana do perfil monitorado, ou ÷ inscritos quando o canal tem 1.000+).
 export function medir(rows, now) {

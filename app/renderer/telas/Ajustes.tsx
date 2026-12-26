@@ -1,9 +1,11 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import type { DiagnosticoMotor, InfoApp, ItemDiagnostico } from '../../../shared/ipc';
 import type { AjustesFerramentas, EstadoIa, EstadoInicial, ResumoImportacao, Tema, UsoIa } from '../../../shared/tipos';
+import { Andamento } from '../ui/Andamento';
 import { Icone, type NomeIcone } from '../ui/icones';
 import { Aviso, Campo, Resultado, Secao, Tela, type Retorno } from '../ui/Tela';
 import { chamar, mensagemDe, useChamada } from '../ui/useChamada';
+import { conhecerTarefa, emAndamento, useAoTerminar, useTarefaDe } from '../ui/useTarefas';
 import type { AbaAjustes } from './telas';
 
 const plural = (n: number, um: string, varios: string): string => `${n} ${n === 1 ? um : varios}`;
@@ -87,7 +89,15 @@ const DETALHES: { campo: CampoTexto; rotulo: string; ajuda: string; procurar?: '
 
 function Ferramentas() {
   const [diagnostico, conferir] = useChamada('motor:diagnostico');
-  const [guardadas, , definirGuardadas] = useChamada('ajustes:ferramentas');
+  const [guardadas, relerGuardadas, definirGuardadas] = useChamada('ajustes:ferramentas');
+  const instalacao = useTarefaDe(['instalacao'], { tipo: 'ferramentas', id: 0 });
+  useAoTerminar(instalacao, (t) => {
+    conferir();
+    relerGuardadas();
+    if (t.estado === 'concluida') setRetorno({ tipo: 'ok', texto: 'Ferramentas instaladas. O modelo de transcrição é baixado na primeira vez que você usar.' });
+    else if (t.estado === 'falhou') setRetorno({ tipo: 'erro', texto: t.erro ?? 'A instalação falhou.' });
+    else setRetorno({ tipo: 'ok', texto: 'Instalação cancelada.' });
+  });
   const [rascunho, setRascunho] = useState<AjustesFerramentas | null>(null);
   const [ocupado, setOcupado] = useState(false);
   const [retorno, setRetorno] = useState<Retorno>(null);
@@ -116,6 +126,15 @@ function Ferramentas() {
     }
   }
 
+  async function instalar(): Promise<void> {
+    setRetorno(null);
+    try {
+      conhecerTarefa(await chamar('motor:instalar'));
+    } catch (e) {
+      setRetorno({ tipo: 'erro', texto: mensagemDe(e) });
+    }
+  }
+
   async function salvar(): Promise<void> {
     if (!rascunho) return;
     setOcupado(true);
@@ -131,7 +150,9 @@ function Ferramentas() {
   }
 
   const conferindo = diagnostico.estado === 'carregando';
-  const faltando = itens.filter((i) => i.problema).map((i) => i.nome);
+  const faltando = itens.filter((i) => i.problema && !i.opcional).map((i) => i.nome);
+  const daParaInstalar = itens.some((i) => i.problema && i.instalavel);
+  const instalando = emAndamento(instalacao);
 
   return (
     <>
@@ -140,13 +161,23 @@ function Ferramentas() {
           <Icone nome={faltando.length ? 'ferramentas' : 'feito'} traco={faltando.length ? 1.75 : 2.4} />
         </span>
         <span className="rw-texto">
-          <strong>{conferindo ? 'Conferindo as ferramentas…' : faltando.length ? `Falta encontrar: ${faltando.join(', ')}` : `Tudo certo: ${plural(itens.length, 'ferramenta encontrada', 'ferramentas encontradas')}`}</strong>
-          <span className="lb">ffmpeg, ffprobe e yt-dlp são encontrados sozinhos. Só mexa num caminho se quiser usar outra cópia.</span>
+          <strong>{conferindo ? 'Conferindo as ferramentas…' : faltando.length ? `Falta encontrar: ${faltando.join(', ')}` : `Tudo certo: ${plural(itens.filter((i) => !i.problema).length, 'ferramenta encontrada', 'ferramentas encontradas')}`}</strong>
+          <span className="lb">
+            {daParaInstalar
+              ? 'O Gume baixa o que falta pelo winget e monta o Whisper na pasta de trabalho. Ao instalar, você aceita as licenças de cada programa. Pode levar alguns minutos e, com placa NVIDIA, passar de 1 GB.'
+              : 'As ferramentas são encontradas sozinhas. Só mexa num caminho se quiser usar outra cópia.'}
+          </span>
         </span>
-        <button type="button" className="bt pq" disabled={conferindo} onClick={conferir}>
+        {daParaInstalar && (
+          <button type="button" className="bt pq pr" disabled={conferindo || instalando || mudou} title={mudou ? 'Salve ou desfaça as mudanças antes' : undefined} onClick={() => void instalar()}>
+            Instalar o que falta
+          </button>
+        )}
+        <button type="button" className="bt pq" disabled={conferindo || instalando} onClick={conferir}>
           Conferir de novo
         </button>
       </div>
+      {instalacao && instalando && <Andamento tarefa={instalacao} />}
 
       <Secao titulo="Ferramentas do motor">
         <div className="cd">
@@ -162,7 +193,7 @@ function Ferramentas() {
                     <span className="lb">{item?.uso ?? ' '}</span>
                   </label>
                   {conferindo && <span className="ch">Conferindo…</span>}
-                  {item && (item.problema ? <span className="ch r">Faltando</span> : <span className="ch g">Encontrado</span>)}
+                  {item && (item.problema ? <span className={item.opcional ? 'ch' : 'ch r'}>{item.opcional ? 'Opcional' : 'Faltando'}</span> : <span className="ch g">Encontrado</span>)}
                   {!aberta && (
                     <button type="button" className="bt pq txt" aria-label={`Alterar o caminho de ${f.diagnostico}`} onClick={() => setAbertas([...abertas, f.campo])}>
                       Alterar

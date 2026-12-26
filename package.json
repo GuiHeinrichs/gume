@@ -1,10 +1,13 @@
 {
-  "name": "gtavi-clipping",
+  "name": "gume",
   "version": "0.10.0",
   "private": true,
   "description": "Gume: mesa de cortes para TikTok (app de desktop + motor)",
   "author": "Gume",
   "license": "MIT",
+  "homepage": "https://guiheinrichs.github.io/gume/",
+  "repository": { "type": "git", "url": "git+https://github.com/GuiHeinrichs/gume.git" },
+  "bugs": "https://github.com/GuiHeinrichs/gume/issues",
   "main": "out/main/index.js",
   "scripts": {
     "dev": "electron-vite dev",

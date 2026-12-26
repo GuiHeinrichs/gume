@@ -328,7 +328,7 @@ function Fontes({ fontes, aoMudar }: { fontes: FontesDoRadar; aoMudar: (r: Dados
       {aberto && (
         <>
           <div className="fontes-grade kv">
-            <Campo rotulo="Buscas no YouTube" id="radar-consultas" ajuda="Uma por linha. Ex.: gta 6 gameplay">
+            <Campo rotulo="Buscas no YouTube" id="radar-consultas" ajuda="Uma por linha. Ex.: minecraft hardcore">
               <textarea className="cp" id="radar-consultas" rows={4} value={f.consultas} onChange={(e) => setF({ ...f, consultas: e.target.value })} />
             </Campo>
             <Campo rotulo="Hashtags de Shorts" id="radar-hashtags" ajuda="Uma por linha, sem #.">
@@ -343,8 +343,8 @@ function Fontes({ fontes, aoMudar }: { fontes: FontesDoRadar; aoMudar: (r: Dados
             <Campo rotulo="Janela (dias)" id="radar-dias">
               <input className="cp tn" id="radar-dias" type="number" min={1} max={30} value={f.dias} onChange={(e) => setF({ ...f, dias: e.target.value })} />
             </Campo>
-            <Campo rotulo="Filtro de tema" id="radar-filtro" ajuda="Só entra vídeo cujo título bate com esta expressão. Vazio = gta.">
-              <input className="cp mono" id="radar-filtro" value={f.filtro} onChange={(e) => setF({ ...f, filtro: e.target.value })} placeholder="gta ?(6|vi)|gtavi" />
+            <Campo rotulo="Filtro de tema" id="radar-filtro" ajuda="Opcional. Só entra vídeo cujo título ou tags batem com esta expressão. Vazio = entra tudo.">
+              <input className="cp mono" id="radar-filtro" value={f.filtro} onChange={(e) => setF({ ...f, filtro: e.target.value })} placeholder="Ex.: minecraft|hardcore" />
             </Campo>
           </div>
           <div className="kv">
@@ -368,8 +368,8 @@ function Fontes({ fontes, aoMudar }: { fontes: FontesDoRadar; aoMudar: (r: Dados
                       <span className="lb">
                         {p.existe
                           ? [
-                              `${p.temaPct ?? 0}% do tema`,
-                              `${p.recentes} do tema nos últimos 14 dias`,
+                              p.temaPct === null ? null : `${p.temaPct}% do tema`,
+                              `${p.recentes} ${p.temaPct === null ? 'posts' : 'do tema'} nos últimos 14 dias`,
                               `views medianas ${num(p.medianaDoTema ?? p.mediana)}`,
                               p.porSemana ? `${String(p.porSemana).replace('.', ',')} posts/semana` : null,
                             ]
@@ -378,7 +378,7 @@ function Fontes({ fontes, aoMudar }: { fontes: FontesDoRadar; aoMudar: (r: Dados
                           : 'Não encontrado ou conta privada.'}
                       </span>
                     </span>
-                    {!p.existe ? <span className="ch r">Não serve</span> : (p.temaPct ?? 0) >= 30 && p.recentes > 0 ? <span className="ch g">Bom para o radar</span> : <span className="ch y">Pouco do tema</span>}
+                    {!p.existe ? <span className="ch r">Não serve</span> : (p.temaPct ?? 100) >= 30 && p.recentes > 0 ? <span className="ch g">Bom para o radar</span> : <span className="ch y">{p.temaPct === null ? 'Sem posts recentes' : 'Pouco do tema'}</span>}
                   </div>
                 ))}
               </div>

@@ -1,0 +1,32 @@
+name: Relatar um problema / Bug report
+description: Algo não funcionou como devia. English is welcome.
+labels: [bug]
+body:
+  - type: textarea
+    id: aconteceu
+    attributes:
+      label: O que aconteceu? / What happened?
+      description: O que você fez, o que esperava e o que veio no lugar. Uma captura de tela ajuda.
+    validations:
+      required: true
+  - type: dropdown
+    id: tela
+    attributes:
+      label: Onde? / Where?
+      options: [Instalação / Setup, Radar, Momentos, Corte, Fila, Conta, Desempenho, Assistente, Regras, Ajustes, Linha de comando / CLI, Outro / Other]
+    validations:
+      required: true
+  - type: input
+    id: versao
+    attributes:
+      label: Versão do Gume e do Windows / Versions
+      description: "A versão do Gume está em Ajustes → Avançado."
+      placeholder: Gume 0.10.0, Windows 11
+    validations:
+      required: true
+  - type: textarea
+    id: erro
+    attributes:
+      label: Mensagem de erro / Error message
+      description: Antes de colar, tire chaves de API, cookies e dados da sua conta.
+      render: text

@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import { entrada } from './contexto.mjs';
 import { findBin, run } from './index.mjs';
+import { acharChrome } from './navegador.mjs';
 
 const BINARIOS = [
   ['ffmpeg', 'Renderiza os cortes'],
@@ -13,21 +14,22 @@ export const diagnostico = entrada(async function diagnostico(_params, ctx) {
   const itens = [];
   for (const [nome, uso] of BINARIOS) {
     try {
-      itens.push({ nome, uso, caminho: findBin(nome), problema: null });
+      itens.push({ nome, uso, caminho: findBin(nome), problema: null, opcional: false, instalavel: true });
     } catch (e) {
-      itens.push({ nome, uso, caminho: null, problema: e.message });
+      itens.push({ nome, uso, caminho: null, problema: e.message, opcional: false, instalavel: true });
     }
   }
 
   const ambientes = [
-    ['Whisper', 'Transcreve o áudio', ctx.config.whisper?.python],
-    ['Dublagem', 'Separa voz e fundo e gera a voz pt-BR', ctx.config.dublagem?.python],
-    ['Chrome', 'Publica no TikTok', ctx.config.publicar?.chrome],
+    ['Whisper', 'Transcreve o áudio', ctx.config.whisper?.python, false],
+    ['Dublagem', 'Separa voz e fundo e gera a voz pt-BR', ctx.config.dublagem?.python, true],
+    ['Chrome', 'Publica no TikTok', acharChrome() || ctx.config.publicar?.chrome, false],
   ];
-  for (const [nome, uso, caminho] of ambientes) {
-    if (!caminho) itens.push({ nome, uso, caminho: null, problema: 'Sem caminho nos ajustes.' });
-    else if (!fs.existsSync(caminho)) itens.push({ nome, uso, caminho, problema: 'O caminho dos ajustes não existe.' });
-    else itens.push({ nome, uso, caminho, problema: null });
+  for (const [nome, uso, caminho, opcional] of ambientes) {
+    const extra = { opcional, instalavel: !opcional };
+    if (!caminho) itens.push({ nome, uso, caminho: null, problema: 'Sem caminho nos ajustes.', ...extra });
+    else if (!fs.existsSync(caminho)) itens.push({ nome, uso, caminho, problema: 'O caminho dos ajustes não existe.', ...extra });
+    else itens.push({ nome, uso, caminho, problema: null, ...extra });
   }
   return { itens };
 });

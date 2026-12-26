@@ -55,9 +55,11 @@ export function findBin(name) {
       } catch {}
     }
   }
+  // os atalhos do WinGet: o PATH deste processo pode ser de antes da instalação
+  if (process.env.LOCALAPPDATA) candidates.push(path.join(process.env.LOCALAPPDATA, 'Microsoft', 'WinGet', 'Links', name + EXE));
   for (const c of candidates) if (c && fs.existsSync(c)) return (binCache[name] = c);
-  const pkg = name === 'yt-dlp' ? 'yt-dlp.yt-dlp' : 'Gyan.FFmpeg';
-  throw new Error(`Não encontrei "${name}". Instale com: winget install --id ${pkg} -e`);
+  const pkg = { 'yt-dlp': 'yt-dlp.yt-dlp', uv: 'astral-sh.uv' }[name] || 'Gyan.FFmpeg';
+  throw new Error(`Não encontrei "${name}". Instale em Ajustes → Ferramentas ou com: winget install --id ${pkg} -e`);
 }
 
 // Encerra o processo e os filhos dele. No Windows, kill() só fecha o processo direto: o python.exe de um

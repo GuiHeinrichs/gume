@@ -6,7 +6,11 @@
 
 # Gume
 
-App de desktop, de código aberto, para quem toca um canal de cortes no TikTok. Ele acha o que está viralizando, aponta os melhores momentos de um vídeo longo, monta o vertical 9:16 com gancho e legenda e agenda o post.
+**Português** | [English](README.en.md)
+
+**A mesa de cortes de código aberto: do que está viralizando ao post agendado, no seu PC.**
+
+Um app de Windows para quem toca um canal de cortes no TikTok. Ele acha o que está viralizando, aponta os melhores momentos de um vídeo longo, monta o vertical 9:16 com gancho e legenda e agenda o post.
 
 Roda no seu PC, com as suas contas: não existe conta Gume nem servidor no meio do caminho.
 
@@ -43,19 +47,20 @@ Baixe o instalador mais recente na [página de versões](https://github.com/GuiH
 
 O instalador ainda não é assinado. O Windows mostra o aviso do SmartScreen na primeira vez: escolha "Mais informações" e depois "Executar assim mesmo".
 
-### O que precisa estar na máquina
+### O que ele usa
 
-O Gume não embute as ferramentas pesadas; ele usa as que já estão instaladas e mostra em Ajustes → Ferramentas o que falta.
+O Gume usa ferramentas de fora e instala as que faltam: abra **Ajustes → Ferramentas** e clique em **Instalar o que falta**. Você não precisa ter Python.
 
-| O quê | Para quê | Como conseguir |
+| O quê | Para quê | Como chega |
 | --- | --- | --- |
-| Windows 10 ou 11 | O app só é montado para Windows por enquanto | |
-| ffmpeg | Cortar, enquadrar e renderizar | `winget install Gyan.FFmpeg` |
-| yt-dlp | Baixar vídeos e ler os dados de YouTube e TikTok | `winget install yt-dlp.yt-dlp` |
-| Python 3.12 com `faster-whisper` | Transcrever as falas (legenda e análise dos momentos). Fica bem mais rápido com placa NVIDIA | [python.org](https://www.python.org/downloads/) e `pip install faster-whisper` |
-| Google Chrome | Publicar pelo TikTok Studio, num perfil separado | |
-| Chave da API da Anthropic | Sugestões, Revisor e Assistente (Claude) | [console.anthropic.com](https://console.anthropic.com/) |
-| Demucs e `edge-tts` (opcional) | Dublagem em português de vídeos em inglês | `pip install demucs edge-tts` |
+| ffmpeg | Cortar, enquadrar e renderizar | Pelo app |
+| yt-dlp | Baixar vídeos e ler os dados de YouTube e TikTok | Pelo app |
+| Whisper | Transcrever as falas (legenda e análise dos momentos) | Pelo app, num Python só dele |
+| Google Chrome | Publicar pelo TikTok Studio, num perfil separado | Pelo app |
+| Chave da API da Anthropic (opcional) | Sugestões, Revisor e Assistente (Claude). O uso é cobrado pela Anthropic | [console.anthropic.com](https://console.anthropic.com/) |
+| Demucs e `edge-tts` (opcional) | Dublagem em português de vídeos em inglês | À mão: um ambiente Python com `pip install demucs edge-tts`, apontado em Ajustes |
+
+Precisa de Windows 10 ou 11 (64 bits) e do winget, que já vem no Windows 11. A transcrição funciona sem placa de vídeo, mas fica bem mais rápida com uma NVIDIA; nesse caso o Whisper ocupa cerca de 2 GB, mais o modelo, baixado na primeira transcrição.
 
 Sem a chave da IA o app continua cortando e agendando; só as sugestões, o Revisor e o Assistente ficam desligados.
 
@@ -98,7 +103,7 @@ Os dados do app ficam numa pasta de trabalho que você escolhe no primeiro uso: 
 
 - Vídeos, banco de dados e conversas ficam no seu PC.
 - A chave da Anthropic é guardada cifrada pelo Windows e nunca vai para a interface nem para o banco. O que a IA precisa ler (textos, quadros do vídeo) vai direto do seu PC para a API da Anthropic.
-- A publicação passa pelo TikTok Studio, num Chrome com perfil próprio e a sua sessão. O Gume não usa a API oficial do TikTok. Por padrão ele preenche o post e espera você clicar em Publicar.
+- A publicação passa pelo TikTok Studio, num Chrome com perfil próprio e a sua sessão. O Gume não usa a API oficial do TikTok. Por padrão ele preenche o post e espera você clicar em Publicar. Automatizar o site pode contrariar as regras da plataforma: leia os termos do TikTok e use por sua conta e risco, principalmente no modo automático.
 
 ## Uso responsável
 
@@ -110,16 +115,10 @@ O Gume não tem vínculo com o TikTok, o YouTube ou a Anthropic.
 
 O Gume nasceu numa conta de cortes de GTA 6 e cresceu até virar app. Relatos de problema, sugestões de tela e pull requests são bem-vindos.
 
-- Antes de abrir um pull request, rode `npm run conferir`.
-- Mudou alguma tela? `npm run test:e2e` gera as capturas novas para comparar.
-- Para uma mudança grande, abra uma issue antes para combinarmos o caminho.
+O passo a passo está no [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Licença e créditos
 
 O código do Gume está sob a licença [MIT](LICENSE).
 
 Os emojis dos cortes são do [Twemoji](https://github.com/jdecked/twemoji) (CC-BY 4.0), a fonte é a [Inter](https://rsms.me/inter/) (SIL Open Font License) e os ícones são da [Lucide](https://lucide.dev/) (ISC).
-
-## In English
-
-Gume is an open-source Windows desktop app for people who run clip channels on TikTok. It finds what is going viral, points out the best moments in a long video, builds the 9:16 vertical cut with an on-screen hook and word-by-word captions, and schedules the post. It runs on your own machine with your own Anthropic API key. The interface is in Brazilian Portuguese.

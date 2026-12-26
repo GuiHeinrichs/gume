@@ -1,4 +1,4 @@
-"""Transcreve áudio/vídeo com faster-whisper (GPU) e grava .json3 (tempo por palavra, mesmo formato
+"""Transcreve áudio/vídeo com faster-whisper (GPU NVIDIA quando há; senão, CPU) e grava .json3 (tempo por palavra, mesmo formato
 da legenda automática do YouTube, lido por scripts/lib/core.mjs) e .srt.
 
 Uso: python transcrever.py <entrada> --out <caminho_sem_extensao> [--model large-v3-turbo] [--lang pt]
@@ -23,6 +23,26 @@ def add_nvidia_dlls():
         for d in glob.glob(os.path.join(sp, "nvidia", "*", "bin")):
             os.add_dll_directory(d)
             os.environ["PATH"] = d + os.pathsep + os.environ.get("PATH", "")
+
+
+def cuda_pronta():
+    # Ter a placa não basta: sem a cuBLAS o modelo carrega e só falha no meio da transcrição.
+    import ctranslate2
+
+    if ctranslate2.get_cuda_device_count() < 1:
+        return False
+    if sys.platform != "win32":
+        return True
+    return any(os.path.isfile(os.path.join(d, "cublas64_12.dll")) for d in os.environ["PATH"].split(os.pathsep) if d)
+
+
+def carregar_modelo(classe, nome, pasta, cpu):
+    if not cpu and cuda_pronta():
+        try:
+            return classe(nome, device="cuda", compute_type="float16", download_root=pasta), "cuda"
+        except (RuntimeError, ValueError) as e:  # placa antiga ou sem memória livre
+            sys.stderr.write(f"  sem GPU ({e}); usando o processador\n")
+    return classe(nome, device="cpu", compute_type="int8", download_root=pasta), "cpu"
 
 
 def load_audio(path, ffmpeg):
@@ -79,8 +99,7 @@ def main():
     from faster_whisper import WhisperModel
 
     t0 = time.time()
-    device, compute = ("cpu", "int8") if a.cpu else ("cuda", "float16")
-    model = WhisperModel(a.model, device=device, compute_type=compute, download_root=a.models_dir)
+    model, device = carregar_modelo(WhisperModel, a.model, a.models_dir, a.cpu)
     audio = load_audio(a.input, a.ffmpeg)
     if not len(audio):
         sys.exit("arquivo sem áudio")

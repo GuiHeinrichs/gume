@@ -11,8 +11,8 @@ import { useTarefas } from '../ui/useTarefas';
 
 const nf = new Intl.NumberFormat('pt-BR');
 const SUGESTOES = [
-  'O que está bombando em GTA 6 agora? Me dá 3 pautas.',
-  'Pega a última live do Cellbit e me dá 3 cortes de uns 30 segundos.',
+  'O que está bombando no tema da conta agora? Me dá 3 pautas.',
+  'Pega a última live de um dos meus criadores e me dá 3 cortes de uns 30 segundos.',
   'Acha os melhores momentos do último vídeo que eu adicionei e renderiza as prévias.',
   'O que o desempenho da conta já ensinou?',
 ];

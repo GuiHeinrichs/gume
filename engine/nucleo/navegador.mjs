@@ -8,11 +8,27 @@ import path from 'node:path';
 import { chromium } from 'playwright-core';
 import { contexto, falhar, ensureDir } from './index.mjs';
 
+// O Chrome dos ajustes; sem ajuste (ou se o caminho não existe mais), o instalado num dos lugares de sempre (para todos, ou só para o usuário).
+export function acharChrome() {
+  const escolhido = contexto().config.publicar?.chrome;
+  if (escolhido && fs.existsSync(escolhido)) return escolhido;
+  return (
+    [process.env.ProgramFiles, process.env['ProgramFiles(x86)'], process.env.LOCALAPPDATA]
+      .filter(Boolean)
+      .map((p) => path.join(p, 'Google', 'Chrome', 'Application', 'chrome.exe'))
+      .find((p) => fs.existsSync(p)) || null
+  );
+}
+
+// Sem pasta escolhida, a sessão do TikTok fica no perfil local do Windows: fora da pasta de trabalho,
+// que a pessoa pode compartilhar ou sincronizar.
+const perfilPadrao = () => (process.env.LOCALAPPDATA ? path.join(process.env.LOCALAPPDATA, 'Gume', 'chrome-tiktok') : '');
+
 export function cfgPublicar() {
   const c = contexto().config.publicar || {};
   return {
-    chrome: c.chrome || 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
-    perfil: c.perfil || '',
+    chrome: acharChrome() || c.chrome || '',
+    perfil: c.perfil || perfilPadrao(),
     porta: Number(c.porta || 9333),
     pausa: c.pausa_entre_posts_s || [90, 180],
     agendar_min_minutos: Number(c.agendar_min_minutos || 20),
@@ -41,7 +57,7 @@ export async function abrirNavegador(urlInicial = 'about:blank') {
   const { chrome, perfil, porta } = cfgPublicar();
   if (!(await portaAtiva(porta))) {
     if (!perfil) falhar('Perfil do Chrome de publicação não configurado (ajuste publicar.perfil: uma pasta só para a sessão do TikTok).');
-    if (!fs.existsSync(chrome)) falhar(`Chrome não encontrado em ${chrome} (ajuste publicar.chrome)`);
+    if (!fs.existsSync(chrome)) falhar(chrome ? `Chrome não encontrado em ${chrome} (ajuste publicar.chrome)` : 'Chrome não encontrado. Instale em Ajustes → Ferramentas.');
     ensureDir(perfil);
     const args = [
       `--user-data-dir=${perfil}`,
