@@ -1,6 +1,6 @@
 <p align="center">
   <a href="https://guiheinrichs.github.io/gume/">
-    <img src="docs/og.png" alt="Gume: from a three-hour stream to a thirty-second clip" width="820">
+    <img src="docs/img/demo.gif" alt="Gume demo (text in Portuguese): a three-hour stream becomes a vertical clip with a hook and captions, checked against the account rules and scheduled." width="800">
   </a>
 </p>
 
@@ -39,7 +39,7 @@ Screenshots use sample data.
 ## Install
 
 1. Get the latest installer from the [releases page](https://github.com/GuiHeinrichs/gume/releases). It is not code-signed yet, so SmartScreen will warn you: choose "More info", then "Run anyway".
-2. In **Ajustes → Ferramentas** (Settings → Tools), click **Instalar o que falta** (Install what's missing). Gume sets up ffmpeg, yt-dlp, Chrome and Whisper. You don't need Python.
+2. In **Ajustes → Ferramentas** (Settings → Tools), click **Instalar o que falta** (Install what's missing). Gume sets up ffmpeg, yt-dlp, Chrome and Whisper. You don't need Python. **This button is not in 0.10.0 yet**; it ships in the next release. Until then, run from source.
 3. Optional: add your Anthropic API key for suggestions, the reviewer and the assistant. Anthropic bills you for usage. Cutting and scheduling work without it.
 
 You need 64-bit Windows 10 or 11, and winget. Transcription runs without a GPU, but is much faster on an NVIDIA card.

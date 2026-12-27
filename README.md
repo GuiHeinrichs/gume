@@ -1,6 +1,6 @@
 <p align="center">
   <a href="https://guiheinrichs.github.io/gume/">
-    <img src="docs/og.png" alt="Gume: da live de três horas ao corte de trinta segundos" width="820">
+    <img src="docs/img/demo.gif" alt="Demonstração do Gume: uma live de três horas vira um corte vertical com gancho e legenda, conferido e agendado." width="800">
   </a>
 </p>
 
@@ -50,6 +50,8 @@ O instalador ainda não é assinado. O Windows mostra o aviso do SmartScreen na 
 ### O que ele usa
 
 O Gume usa ferramentas de fora e instala as que faltam: abra **Ajustes → Ferramentas** e clique em **Instalar o que falta**. Você não precisa ter Python.
+
+> **Na versão 0.10.0 esse botão ainda não existe**: ele chega na próxima. Até lá, rode pelo código ou instale à mão: `winget install Gyan.FFmpeg yt-dlp.yt-dlp Google.Chrome` e, para transcrever, Python 3.12 com `pip install faster-whisper` (precisa de placa NVIDIA nessa versão). Depois, aponte os caminhos em Ajustes → Ferramentas.
 
 | O quê | Para quê | Como chega |
 | --- | --- | --- |

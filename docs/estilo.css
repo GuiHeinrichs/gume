@@ -871,6 +871,48 @@ h3 {
   transform: none;
 }
 
+/* o vídeo do caminho inteiro, antes dos passos */
+.demo {
+  position: relative;
+  margin-top: 40px;
+  overflow: hidden;
+  border: 1px solid var(--vidro-borda);
+  border-radius: clamp(14px, 1.8vw, 22px);
+  background: #0f0f11;
+  box-shadow: var(--sombra);
+}
+
+.demo video {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.demo-botao {
+  position: absolute;
+  right: clamp(8px, 1.4vw, 16px);
+  bottom: clamp(8px, 1.4vw, 16px);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(44, 44, 46, 0.82);
+  color: #fff;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.demo-botao[hidden] {
+  display: none;
+}
+
+.demo-botao:hover {
+  background: #48484a;
+}
+
 /* os cinco passos: uma sequência de verdade, por isso numerada */
 .caminho {
   position: relative;
@@ -1695,6 +1737,21 @@ p code {
   .aba {
     padding: 7px 11px;
     font-size: 0.9063rem;
+  }
+
+  /* menor, para não cobrir o vídeo; a área de toque continua grande */
+  .demo-botao {
+    right: 4px;
+    bottom: 4px;
+    width: 28px;
+    height: 28px;
+    font-size: 0.75rem;
+  }
+
+  .demo-botao::before {
+    content: '';
+    position: absolute;
+    inset: -8px;
   }
 
   .codigo pre {

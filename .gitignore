@@ -17,6 +17,7 @@ data/publicar/
 data/desempenho/
 data/dublagem/
 *.mp4
+!docs/img/demo.mp4
 *.wav
 *.mp3
 *.m4a

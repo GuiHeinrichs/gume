@@ -237,6 +237,39 @@ const semMovimento = matchMedia('(prefers-reduced-motion: reduce)').matches;
   });
 })();
 
+// ---------- o vídeo de demonstração ----------
+// Toca só enquanto está à vista e para de vez se a pessoa pausar. Quem pediu menos movimento vê o
+// primeiro quadro e decide. Sem este script, ficam os controles do próprio navegador.
+(function demo() {
+  const video = document.querySelector('#demo video');
+  const botao = document.getElementById('demo-botao');
+  const icone = document.getElementById('demo-icone');
+  if (!video || !botao || !icone || !('IntersectionObserver' in window)) return;
+  let querVer = !semMovimento;
+  video.controls = false;
+  botao.hidden = false;
+
+  const tocar = () => video.play().catch(() => {}); // o navegador pode recusar: o botão continua lá
+  function pintar() {
+    icone.setAttribute('href', video.paused ? '#i-tocar' : '#i-pausar');
+    botao.setAttribute('aria-label', video.paused ? 'Assistir à demonstração' : 'Pausar a demonstração');
+  }
+  video.addEventListener('play', pintar);
+  video.addEventListener('pause', pintar);
+  botao.addEventListener('click', () => {
+    querVer = video.paused;
+    if (querVer) tocar();
+    else video.pause();
+  });
+  new IntersectionObserver(
+    ([e]) => {
+      if (!e.isIntersecting) video.pause();
+      else if (querVer) tocar();
+    },
+    { threshold: 0.35 },
+  ).observe(video);
+})();
+
 // ---------- capturas em abas ----------
 (function telas() {
   const abas = [...document.querySelectorAll('.aba')];

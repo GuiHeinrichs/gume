@@ -15,6 +15,7 @@ const TIPOS = {
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
   '.webp': 'image/webp',
+  '.mp4': 'video/mp4',
   '.woff2': 'font/woff2',
 };
 
@@ -33,7 +34,16 @@ http
         resposta.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' }).end('Não encontrado');
         return;
       }
-      resposta.writeHead(200, { 'content-type': TIPOS[path.extname(arquivo)] || 'application/octet-stream', 'cache-control': 'no-store' }).end(dados);
+      const cabecalhos = { 'content-type': TIPOS[path.extname(arquivo)] || 'application/octet-stream', 'cache-control': 'no-store', 'accept-ranges': 'bytes' };
+      // um trecho do arquivo, como no GitHub Pages: o navegador precisa disso para avançar e voltar o vídeo
+      const trecho = pedido.headers.range?.match(/^bytes=(\d+)-(\d*)$/);
+      if (trecho && Number(trecho[1]) < dados.length) {
+        const inicio = Number(trecho[1]);
+        const fim = Math.min(trecho[2] ? Number(trecho[2]) : Infinity, dados.length - 1);
+        resposta.writeHead(206, { ...cabecalhos, 'content-range': `bytes ${inicio}-${fim}/${dados.length}` }).end(dados.subarray(inicio, fim + 1));
+        return;
+      }
+      resposta.writeHead(200, cabecalhos).end(dados);
     });
   })
   .listen(PORTA, '127.0.0.1', () => process.stdout.write(`Página do Gume em http://127.0.0.1:${PORTA}\n`));
