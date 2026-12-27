@@ -51,8 +51,6 @@ O instalador ainda não é assinado. O Windows mostra o aviso do SmartScreen na 
 
 O Gume usa ferramentas de fora e instala as que faltam: abra **Ajustes → Ferramentas** e clique em **Instalar o que falta**. Você não precisa ter Python.
 
-> **Na versão 0.10.0 esse botão ainda não existe**: ele chega na próxima. Até lá, rode pelo código ou instale à mão: `winget install Gyan.FFmpeg yt-dlp.yt-dlp Google.Chrome` e, para transcrever, Python 3.12 com `pip install faster-whisper` (precisa de placa NVIDIA nessa versão). Depois, aponte os caminhos em Ajustes → Ferramentas.
-
 | O quê | Para quê | Como chega |
 | --- | --- | --- |
 | ffmpeg | Cortar, enquadrar e renderizar | Pelo app |
