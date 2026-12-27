@@ -8,8 +8,11 @@ copyright: © 2026 Gume
 directories:
   output: dist
   buildResources: build
+# só o que o app abre: out/ também guarda capturas dos testes e o vídeo de divulgação
 files:
-  - out/**
+  - out/main/**
+  - out/preload/**
+  - out/renderer/**
   - package.json
 asar: true
 extraResources:
