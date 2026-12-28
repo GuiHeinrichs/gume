@@ -1223,6 +1223,33 @@ try {
   await tema.getByRole('button', { name: 'Igual ao Windows' }).click();
   await janela.waitForFunction(async () => (await window.gume.chamar('tema:ler')) === 'sistema');
 
+  // ---------- Espaço em disco: a lista libera o automático, e apagar tira só o vídeo ----------
+  const velho = (await janela.evaluate(() => window.gume.chamar('cortes:listar'))).find((c) => c.titulo === 'A BIKE SAIU CARA');
+  const pastaDoVelho = (await janela.evaluate((id) => window.gume.chamar('cortes:abrir', id), velho.id)).pasta;
+  assert.ok(fs.existsSync(path.join(pastaDoVelho, 'corte.mp4')));
+  await app.evaluate((_, d) => globalThis.gumeTeste.fingirPublicado(d), { id: velho.id, quando: '2025-01-02 18:00' });
+  const espaco = janela.getByRole('region', { name: 'Espaço em disco' });
+  const limparSozinho = espaco.getByRole('switch', { name: /Limpar sozinho/ });
+  assert.equal(await limparSozinho.isDisabled(), true, 'o automático espera a lista');
+  await espaco.getByRole('button', { name: 'Ver o que seria apagado' }).click();
+  await espaco.getByRole('group', { name: 'Cortes publicados' }).getByText('A BIKE SAIU CARA').waitFor();
+  await limparSozinho.check();
+  await janela.waitForFunction(async () => (await window.gume.chamar('limpeza:abrir')).ajustes.automatica === true);
+  await espaco.getByLabel('Apagar cortes publicados há mais de').selectOption('60');
+  await janela.waitForFunction(async () => (await window.gume.chamar('limpeza:abrir')).ajustes.automatica === false);
+  await espaco.getByRole('button', { name: 'Ver o que seria apagado' }).click();
+  await espaco.getByRole('button', { name: 'Manter sempre: A BIKE SAIU CARA' }).click();
+  await espaco.getByText('Nada para apagar com estes ajustes.').waitFor();
+  await espaco.getByText('Mantidos sempre (1)').click();
+  await espaco.getByRole('button', { name: 'Deixar de manter: A BIKE SAIU CARA' }).click();
+  await espaco.getByRole('button', { name: /Apagar de vez 1 vídeo/ }).waitFor();
+  await espaco.scrollIntoViewIfNeeded();
+  await foto(janela, 'limpeza');
+  await espaco.getByRole('button', { name: /Apagar de vez 1 vídeo/ }).click();
+  await espaco.getByText('Limpeza concluída.').waitFor();
+  assert.ok(!fs.existsSync(path.join(pastaDoVelho, 'corte.mp4')), 'o vídeo saiu');
+  assert.ok(fs.existsSync(path.join(pastaDoVelho, 'previa.jpg')), 'a miniatura ficou');
+
   // ---------- Reabrir: a pasta de trabalho e os dados continuam lá ----------
   await app.close();
   ({ app, janela } = await abrir());

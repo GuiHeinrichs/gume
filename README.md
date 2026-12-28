@@ -28,6 +28,7 @@ Além das telas:
 
 - **Assistente**: uma conversa que faz o caminho inteiro ("corta o melhor momento da live de ontem e agenda pra amanhã ao meio-dia"). Publicar, agendar e apagar um post só acontecem com o seu clique, a não ser que você ligue o modo automático.
 - **Regras da conta**: você escreve em português o que todo corte deve seguir ("nunca colocar texto em cima da câmera do streamer"). A IA lê as regras antes de sugerir, e o Revisor confere o vídeo pronto. Regra de trava quebrada segura a publicação até você corrigir ou decidir seguir mesmo assim.
+- **Limpeza de espaço**: em Ajustes → Espaço em disco, o Gume apaga os vídeos de cortes publicados há mais dias do que você escolher, à mão ou uma vez por dia. Vem desligada, mostra a lista antes e nunca toca em rascunho ou corte na fila. Título, legenda, miniatura e números ficam; o vídeo não passa pela Lixeira.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/hoje-escuro.webp">

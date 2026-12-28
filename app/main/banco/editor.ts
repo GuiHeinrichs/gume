@@ -223,6 +223,8 @@ export function abrirCorte(banco: Banco, id: number, pastaPrevias: string): Cort
           }
         : null,
     video: temVideo ? `gume-media://corte/${id}/corte.mp4?v=${versao(render?.feitoEm ?? String(k.atualizado_em))}` : null,
+    videoApagadoEm: !temVideo && k.video_apagado_em ? String(k.video_apagado_em) : null,
+    manter: Number(k.manter) === 1,
     renderDesatualizado: temVideo && !!edicao && render?.chave !== chave,
     dublagem: dublagem
       ? {
@@ -281,7 +283,7 @@ export function registrarRender(banco: Banco, id: number, chave: string, r: Resu
   const render: RenderGuardado = { chave, feitoEm: agora, srt: r.srtTexto, mapa: r.mapa ?? null };
   banco.rodar(
     `update cortes set tem_video = 1, tem_previa = :temPrevia, duracao = :duracao, layout = :layout, legenda = :legenda,
-       render = :render, atualizado_em = :agora
+       render = :render, video_apagado_em = null, atualizado_em = :agora
      where id = :id`,
     {
       id,

@@ -180,7 +180,8 @@ function importarCortes(banco: Banco, cortes: CorteDaMesa[], agora: string): Res
       banco.rodar(
         `update cortes set nome = :nome, data = :data, titulo = :titulo, fonte_titulo = :fonte_titulo, fonte_url = :fonte_url,
            fonte_local = :fonte_local, duracao = :duracao, layout = :layout, legenda = :legenda, parametros = :parametros,
-           tem_video = :tem_video, tem_previa = :tem_previa, criador_id = :criador, atualizado_em = :agora
+           tem_video = case when video_apagado_em is null then :tem_video else 1 end,
+           video_apagado_em = case when :tem_video = 1 then null else video_apagado_em end, tem_previa = :tem_previa, criador_id = :criador, atualizado_em = :agora
          where pasta = :pasta`,
         { ...campos, criador: criadorId },
       );

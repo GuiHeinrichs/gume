@@ -161,10 +161,11 @@ export type TipoTarefa =
   | 'desempenho'
   | 'radar'
   | 'raio-x'
-  | 'instalacao';
+  | 'instalacao'
+  | 'limpeza';
 
 export interface AlvoTarefa {
-  tipo: 'corte' | 'fonte' | 'radar' | 'conta' | 'post' | 'ferramentas';
+  tipo: 'corte' | 'fonte' | 'radar' | 'conta' | 'post' | 'ferramentas' | 'limpeza';
   id: number;
 }
 
@@ -201,6 +202,8 @@ export interface Fonte {
   temAudio: boolean;
   /** false quando o arquivo saiu do lugar. */
   existe: boolean;
+  /** Quando a limpeza apagou o arquivo (null = não foi ela). */
+  apagadaEm: string | null;
   /** Endereço do vídeo no protocolo do app, para tocar na interface. */
   video: string | null;
   cortes: number;
@@ -320,6 +323,10 @@ export interface CorteEditor {
   previa: PreviaCorte | null;
   /** Endereço do corte renderizado, quando existe. */
   video: string | null;
+  /** Quando a limpeza apagou o vídeo (null = não apagou, ou o corte foi renderizado de novo). */
+  videoApagadoEm: string | null;
+  /** A limpeza nunca apaga o vídeo deste corte. */
+  manter: boolean;
   /** true quando a edição mudou depois do último render. */
   renderDesatualizado: boolean;
   /** A versão dublada em pt-BR, quando o corte foi dublado. */
@@ -328,6 +335,46 @@ export interface CorteEditor {
   situacao: SituacaoCorte;
   /** O que o Revisor disse deste corte contra as regras da conta (null = ainda não conferido). */
   regras: ConferenciaDoCorte | null;
+}
+
+// ---------- Limpeza de espaço ----------
+
+export interface AjustesDaLimpeza {
+  /** Apaga sozinha, uma vez por dia. */
+  automatica: boolean;
+  /** Só sai o que foi publicado há mais dias do que isto. */
+  dias: number;
+  /** Inclui os vídeos originais que o app baixou. */
+  fontes: boolean;
+}
+
+export interface PainelDaLimpeza {
+  ajustes: AjustesDaLimpeza;
+  /** A pessoa já viu a lista com estes ajustes (sem isso o automático não liga). */
+  conferida: boolean;
+  ultima: { feitaEm: string; automatica: boolean; bytes: number; itens: string[] } | null;
+}
+
+export interface ItemDaLimpeza {
+  id: number;
+  titulo: string;
+  quando: string;
+  bytes: number;
+}
+
+export interface ListaDaLimpeza {
+  cortes: ItemDaLimpeza[];
+  fontes: ItemDaLimpeza[];
+  mantidos: { id: number; titulo: string }[];
+  bytes: number;
+  /** Espaço livre no disco da pasta de trabalho. */
+  livre: number | null;
+}
+
+export interface FeitoNaLimpeza {
+  bytes: number;
+  itens: string[];
+  falhas: string[];
 }
 
 // ---------- Regras da conta e o Revisor ----------

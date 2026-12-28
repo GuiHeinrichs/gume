@@ -34,6 +34,7 @@ import { arquivoDeMidia, esquemasDeCorte, tratadoresDeCorte } from './tratadores
 import { esquemasDeIa, tratadoresDeIa, usarClienteDeTeste } from './tratadores/ia';
 import { esquemasDeMomentos, tratadoresDeMomentos } from './tratadores/momentos';
 import { instalarFerramentas } from './tratadores/ferramentas';
+import { esquemasDaLimpeza, iniciarLimpezaDiaria, tratadoresDaLimpeza } from './tratadores/limpeza';
 import { esquemasDeRegras, tratadoresDeRegras } from './tratadores/regras';
 
 app.setName('Gume');
@@ -65,6 +66,11 @@ if (!app.isPackaged && process.env.GUME_E2E) {
   teste.guardarNoRadar = (d: { busca?: BuscaDoMotor; raioX?: RaioXDoMotor; url?: string }): void => {
     if (d.busca) guardarBusca(bancoAtual(), d.busca);
     if (d.raioX) guardarRaioX(bancoAtual(), d.raioX, d.url ?? '');
+  };
+  // A limpeza só olha para o que foi publicado há tempo: o teste envelhece um corte.
+  teste.fingirPublicado = (d: { id: number; quando: string }): void => {
+    bancoAtual().rodar("update cortes set render = json_set(render, '$.feitoEm', :quando), dublagem = null where id = :id", d);
+    bancoAtual().rodar("update posts set status = 'postado', publicado_em = :quando where corte_id = :id", d);
   };
   (globalThis as { gumeTeste?: unknown }).gumeTeste = teste;
 }
@@ -280,6 +286,7 @@ function registrarTratadores(): void {
       ...tratadoresDoRadar,
       ...tratadoresDoAssistente,
       ...tratadoresDeRegras,
+      ...tratadoresDaLimpeza,
     },
     {
       'sistema:escolher': esquemaEscolha,
@@ -300,6 +307,7 @@ function registrarTratadores(): void {
       ...esquemasDoRadar,
       ...esquemasDoAssistente,
       ...esquemasDeRegras,
+      ...esquemasDaLimpeza,
     },
     confiavel,
   );
@@ -339,6 +347,7 @@ if (!app.requestSingleInstanceLock()) {
     servirMidia(arquivoDeMidia);
     registrarTratadores();
     iniciarColetaDiaria();
+    iniciarLimpezaDiaria();
     criarJanela();
     app.on('activate', () => {
       if (BrowserWindow.getAllWindows().length === 0) criarJanela();

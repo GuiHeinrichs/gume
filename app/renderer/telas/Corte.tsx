@@ -88,7 +88,7 @@ function NovoCorte({ fontes, criadores, aoCriar, aoFechar }: { fontes: Fonte[]; 
           {fontes.map((f) => (
             <option key={f.id} value={f.id} disabled={!f.existe}>
               {f.titulo} · {f.criador ?? 'sem criador'} · {fmtDuracao(f.duracao)}
-              {f.existe ? '' : ' · arquivo fora do lugar'}
+              {f.existe ? '' : f.apagadaEm ? ' · apagado na limpeza' : ' · arquivo fora do lugar'}
             </option>
           ))}
           <option value="nova">Outro arquivo de vídeo…</option>

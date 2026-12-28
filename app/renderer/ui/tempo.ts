@@ -42,3 +42,9 @@ export function fmtQuando(texto: string | null | undefined): string {
   }
   return `${m[3]}/${m[2]} ${m[4]}:${m[5]}`;
 }
+
+/** "4,8 GB", "390 MB". */
+export function fmtTamanho(bytes: number): string {
+  if (bytes >= 1e9) return `${(bytes / 1e9).toFixed(1).replace('.', ',')} GB`;
+  return `${bytes > 0 ? Math.max(1, Math.round(bytes / 1e6)) : 0} MB`;
+}
