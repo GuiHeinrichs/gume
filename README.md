@@ -99,6 +99,8 @@ npm run dev
 
 Os dados do app ficam numa pasta de trabalho que você escolhe no primeiro uso: um banco SQLite (`gume.db`), os cortes renderizados e os caches de prévia e transcrição.
 
+Para o disco não encher, **Ajustes → Espaço em disco** apaga os vídeos de cortes já publicados há mais dias do que você escolher, à mão ou uma vez por dia. Vem desligado, e o registro do corte (título, legenda, miniatura e números) fica.
+
 ## Privacidade
 
 - Vídeos, banco de dados e conversas ficam no seu PC.

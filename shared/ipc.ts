@@ -2,6 +2,7 @@
 // a ponte (preload), os tratadores (main) e as chamadas (renderer) são tipados a partir deste arquivo.
 import type { EntradaCamera, EntradaCriador, EntradaGravarCorte, EntradaNovoCorte, EntradaRegra } from './esquemas';
 import type {
+  AjustesDaLimpeza,
   AjustesDoAssistente,
   AjustesFerramentas,
   AnaliseDaFonte,
@@ -25,6 +26,7 @@ import type {
   LegendaRevisada,
   LinhaCorte,
   LinkLido,
+  ListaDaLimpeza,
   ModoDeEnvio,
   Pauta,
   PerfilConferido,
@@ -32,6 +34,7 @@ import type {
   RaioX,
   SituacaoDaPauta,
   PostSugerido,
+  PainelDaLimpeza,
   PainelDeRegras,
   RegraEntendida,
   ResumoHoje,
@@ -229,6 +232,15 @@ export interface Contrato {
   'assistente:ajustes': C<void, AjustesDoAssistente>;
   'assistente:gravarAjustes': C<AjustesDoAssistente, AjustesDoAssistente>;
 
+  /** Espaço em disco: os ajustes da limpeza e o que ela fez por último. */
+  'limpeza:abrir': C<void, PainelDaLimpeza>;
+  'limpeza:gravar': C<AjustesDaLimpeza, PainelDaLimpeza>;
+  /** O que sairia com os ajustes atuais. Não apaga nada; ver a lista libera o automático. */
+  'limpeza:conferir': C<void, ListaDaLimpeza>;
+  'limpeza:manter': C<{ corteId: number; manter: boolean }, null>;
+  /** Apaga de vez os vídeos escolhidos na lista, pela fila de tarefas. */
+  'limpeza:limpar': C<{ cortes: number[]; fontes: number[] }, Tarefa>;
+
   'tarefas:listar': C<void, Tarefa[]>;
   'tarefas:cancelar': C<number, null>;
 }
@@ -349,6 +361,11 @@ export const CANAIS = [
   'assistente:remover',
   'assistente:ajustes',
   'assistente:gravarAjustes',
+  'limpeza:abrir',
+  'limpeza:gravar',
+  'limpeza:conferir',
+  'limpeza:manter',
+  'limpeza:limpar',
   'tarefas:listar',
   'tarefas:cancelar',
 ] as const satisfies readonly Canal[];

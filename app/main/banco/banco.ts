@@ -252,6 +252,21 @@ const MIGRACOES: string[] = [
 
   alter table cortes add column conferencia text;
   `,
+  // 10: limpeza de espaço. O corte cujo vídeo saiu continua com tem_video = 1: ele foi feito e publicado, e
+  // tem_video = 0 quer dizer "em edição". O que saiu, e quando, fica em video_apagado_em.
+  `
+  alter table cortes add column manter integer not null default 0;
+  alter table cortes add column video_apagado_em text;
+  alter table fontes add column video_apagado_em text;
+
+  create table limpezas (
+    id integer primary key,
+    feita_em text not null,
+    automatica integer not null default 0,
+    bytes integer not null,
+    itens text not null
+  ) strict;
+  `,
 ];
 
 export const VERSAO_DO_ESQUEMA = MIGRACOES.length;

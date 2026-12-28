@@ -47,6 +47,7 @@ function fonte(l: Linha): Fonte {
     fps: numero(l.fps),
     temAudio: Number(l.tem_audio) === 1,
     existe,
+    apagadaEm: !existe && l.video_apagado_em ? String(l.video_apagado_em) : null,
     video: existe ? enderecoDaFonte(id) : null,
     cortes: Number(l.cortes),
     analisada: Number(l.analisada) === 1,
@@ -100,7 +101,7 @@ export function gravarFonte(
     banco.rodar(
       `update fontes set criador_id = :criador_id, url = coalesce(:url, url), id_externo = coalesce(:id_externo, id_externo),
          titulo = :titulo, duracao = :duracao, largura = :largura, altura = :altura, fps = :fps, tem_audio = :tem_audio,
-         dados = coalesce(:dados, dados),
+         dados = coalesce(:dados, dados), video_apagado_em = null,
          atualizado_em = :agora
        where caminho = :caminho`,
       campos,

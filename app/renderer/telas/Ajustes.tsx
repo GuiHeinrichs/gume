@@ -6,6 +6,7 @@ import { Icone, type NomeIcone } from '../ui/icones';
 import { Aviso, Campo, Resultado, Secao, Tela, type Retorno } from '../ui/Tela';
 import { chamar, mensagemDe, useChamada } from '../ui/useChamada';
 import { conhecerTarefa, emAndamento, useAoTerminar, useTarefaDe } from '../ui/useTarefas';
+import { EspacoEmDisco } from './Limpeza';
 import type { AbaAjustes } from './telas';
 
 const plural = (n: number, um: string, varios: string): string => `${n} ${n === 1 ? um : varios}`;
@@ -683,6 +684,7 @@ export function Ajustes({
             <Aparencia />
             <Conta />
             <PastaDeTrabalho estado={estado} aoMudar={aoMudarPasta} />
+            <EspacoEmDisco key={estado.pastaTrabalho} />
           </>
         )}
         {aba === 'ia' && (

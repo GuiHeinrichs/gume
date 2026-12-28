@@ -218,6 +218,10 @@ export const esquemaLinkExterno = z.object({
     }, 'só endereços do YouTube ou do TikTok'),
 });
 
+export const esquemaAjustesDaLimpeza = z.object({ automatica: z.boolean(), dias: z.number().int().min(7).max(365), fontes: z.boolean() });
+export const esquemaManter = z.object({ corteId: id, manter: z.boolean() });
+export const esquemaLimpar = z.object({ cortes: z.array(id).max(5000), fontes: z.array(id).max(5000) });
+
 export type EntradaCriador = z.infer<typeof esquemaCriador>;
 export type EntradaCamera = z.infer<typeof esquemaCamera>;
 export type EntradaNovoCorte = z.infer<typeof esquemaNovoCorte>;

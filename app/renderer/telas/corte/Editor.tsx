@@ -80,6 +80,20 @@ function Cartao({ titulo, nota, acoes, children }: { titulo: string; nota?: Reac
   );
 }
 
+/** Tira o corte da limpeza de espaço. Vale na hora, sem passar pelo salvamento da edição. */
+function ManterSempre({ corte }: { corte: CorteEditor }) {
+  const [manter, setManter] = useState(corte.manter);
+  function mudar(valor: boolean): void {
+    setManter(valor);
+    chamar('limpeza:manter', { corteId: corte.id, manter: valor }).catch(() => setManter(!valor));
+  }
+  return (
+    <label className="marca-caixa">
+      <input type="checkbox" checked={manter} onChange={(e) => mudar(e.target.checked)} /> Manter sempre o vídeo (a limpeza não apaga)
+    </label>
+  );
+}
+
 // ---------- Player ----------
 
 function Palco({
@@ -136,7 +150,9 @@ function Palco({
         ) : (
           <p className="aviso">
             {corte.fonte?.existe === false
-              ? `O vídeo saiu do lugar: ${corte.fonte.caminho ?? ''}`
+              ? corte.fonte.apagadaEm
+                ? `O vídeo original saiu na limpeza de ${fmtQuando(corte.fonte.apagadaEm)}. Para mudar este corte, baixe o vídeo de novo em Momentos.`
+                : `O vídeo saiu do lugar: ${corte.fonte.caminho ?? ''}`
               : 'Este formato não toca dentro do app. Os tempos dos trechos e a prévia continuam funcionando: digite os tempos e renderize a prévia.'}
           </p>
         ))}
@@ -157,7 +173,9 @@ function Palco({
             <p className="lb palco-vazio">
               {aba === 'previa'
                 ? 'Ainda não há prévia. Ela é um render de verdade, em tamanho menor: o que aparece nela é o que sai no corte.'
-                : 'O corte ainda não foi renderizado.'}
+                : corte.videoApagadoEm
+                  ? `O vídeo saiu na limpeza de ${fmtQuando(corte.videoApagadoEm)}. Se o original ainda existir, renderize de novo.`
+                  : 'O corte ainda não foi renderizado.'}
             </p>
           )}
           {aba === 'previa' && corte.previa && (
@@ -1022,6 +1040,7 @@ function Mesa({ inicial, aoVoltar, aoAbrirRegras }: { inicial: CorteEditor; aoVo
                 <input type="checkbox" checked={edicao.gpu} onChange={(e) => mudar({ gpu: e.target.checked })} /> Usar a placa de vídeo (NVENC)
               </label>
               <span className="lb">Mais rápido. Desmarque se o render falhar por causa da placa.</span>
+              <ManterSempre corte={corte} />
             </div>
           </Cartao>
           <Conferencia corte={corte} edicao={edicao} post={post} comRegras={regrasLigadas > 0} />
