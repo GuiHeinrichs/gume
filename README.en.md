@@ -24,10 +24,11 @@ A Windows app for people who run clip channels on TikTok. It finds what is takin
 4. **Fila** (queue) gives each clip a time slot and schedules it on TikTok with caption, hashtags and creator credit.
 5. **Desempenho** (performance) reads the account's numbers and feeds what it learned into the next suggestions.
 
-Two more things tie it together:
+Three more things tie it together:
 
 - **Account rules.** Write what every clip must follow in plain language ("never put text over the streamer's camera"). The AI reads the rules before suggesting anything, and a reviewer checks the finished video. A broken blocking rule holds the post until you fix or override it.
 - **Assistant.** One chat that runs the whole path. Publishing, scheduling and deleting wait for your click unless you turn on automatic mode.
+- **Disk cleanup.** In Ajustes → Espaço em disco (Settings → Disk space), Gume deletes the video files of clips published longer ago than you choose, by hand or once a day. It is off by default, shows you the list first and never touches drafts or queued clips. Titles, captions, thumbnails and numbers stay; deleted videos skip the Recycle Bin.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/hoje-escuro.webp">
