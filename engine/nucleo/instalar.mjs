@@ -96,14 +96,15 @@ async function instalarWhisper(home, ctx) {
   return { python, home };
 }
 
-// params: { pasta } (onde fica o ambiente do Whisper)
+// params: { pasta, so } (pasta: onde fica o ambiente do Whisper; so: nomes a considerar, padrão todos)
 // → { instaladas: [nome], falhas: [{ nome, mensagem }], whisper: { python, home } | null }
 // Uma ferramenta que falha não impede as outras.
 export const instalarFerramentas = entrada(async function instalarFerramentas(params, ctx) {
   if (process.platform !== 'win32') falhar('A instalação automática só funciona no Windows.');
   if (!params?.pasta) falhar('Falta a pasta das ferramentas.');
   const { itens } = await diagnostico({}, ctx);
-  const faltam = [...new Set(itens.filter((i) => i.problema && i.instalavel).map((i) => (i.nome === 'ffprobe' ? 'ffmpeg' : i.nome)))];
+  const faltam = [...new Set(itens.filter((i) => i.problema && i.instalavel).map((i) => (i.nome === 'ffprobe' ? 'ffmpeg' : i.nome)))]
+    .filter((nome) => !params.so || params.so.includes(nome));
 
   const instaladas = [];
   const falhas = [];

@@ -27,7 +27,8 @@ export function falhar(mensagem, codigo = 1) {
 // log:    resultado (uma linha por chamada) · aviso: andamento e alertas · eco: saída crua de ferramentas
 // progresso(fracao, etapa): andamento da tarefa (fracao de 0 a 1, ou null quando não dá para medir)
 // sinal:  AbortSignal para cancelar · argv: argumentos originais da linha de comando, quando houver
-export function criarContexto({ raiz, dados, saida, config, base, log, aviso, eco, progresso, sinal, argv } = {}) {
+// comoInstalar: onde a pessoa instala o que falta, para completar "Instale ..." nas mensagens
+export function criarContexto({ raiz, dados, saida, config, base, log, aviso, eco, progresso, sinal, argv, comoInstalar } = {}) {
   if (!raiz) throw new Error('criarContexto: falta "raiz"');
   return {
     raiz,
@@ -41,6 +42,7 @@ export function criarContexto({ raiz, dados, saida, config, base, log, aviso, ec
     progresso: progresso || (() => {}),
     sinal: sinal || null,
     argv: argv || null,
+    comoInstalar: comoInstalar || 'em Ajustes → Ferramentas',
   };
 }
 

@@ -27,7 +27,7 @@ export function whisperAvailable() {
 // vad: 'off' (cortes curtos, pega grito/fala sobre barulho) ou 'low' (vídeos longos).
 export async function transcribe(input, outBase, { lang, model, cpu, vad = 'off' } = {}) {
   const w = whisperConfig();
-  if (!w.python) falhar('Whisper não configurado. Instale em Ajustes → Ferramentas (ou ajuste whisper.python: o python.exe do ambiente do Whisper).');
+  if (!w.python) falhar(`Whisper não configurado. Instale ${contexto().comoInstalar} (ou ajuste whisper.python: o python.exe do ambiente do Whisper).`);
   if (!fs.existsSync(w.python)) falhar(`Whisper não instalado (não achei ${w.python}). Veja o ajuste whisper.python.`);
   const args = [
     SCRIPT, input, '--out', outBase,

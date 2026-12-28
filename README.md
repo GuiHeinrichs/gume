@@ -86,6 +86,10 @@ npm run dev
 | `npm run instalador` | Gera `dist/Gume-<versão>-instalador.exe` |
 | `node scripts/site.mjs` | Serve a página do projeto (`docs/`) em http://127.0.0.1:4173 |
 
+## Pelo terminal
+
+Prefere comandos? `node cli/gume.mjs` acha os momentos, monta o corte e mostra o radar sem abrir a janela, com `--json` para scripts e agentes. Veja o [guia da linha de comando](cli/README.md).
+
 ## Como é por dentro
 
 | Pasta | O que tem |
@@ -93,6 +97,7 @@ npm run dev
 | `app/` | O app de desktop (Electron, React, TypeScript): `main/` (janela, banco, IPC, fila de tarefas, IA), `preload/` (ponte) e `renderer/` (telas) |
 | `engine/` | O motor, em JavaScript puro (Node 24): radar, momentos, corte, dublagem, publicação e desempenho. Roda num processo à parte, fora da janela |
 | `scripts/` | Os mesmos passos pela linha de comando (`radar.mjs`, `momentos.mjs`, `cortar.mjs`, `dublar.mjs`, `publicar.mjs`). Leem o `config.json` da raiz: copie o `config.example.json` e ajuste os caminhos da sua máquina |
+| `cli/` | A linha de comando `gume`: instalar, momentos, cortar e radar |
 | `shared/` | O contrato entre a janela e o processo principal (canais, esquemas, tipos) |
 | `tests/` | Testes do app e do motor (Vitest) e o ponta a ponta (Playwright) |
 | `docs/` | A página do projeto, publicada pelo GitHub Pages |
