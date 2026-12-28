@@ -27,7 +27,7 @@ export function whisperAvailable() {
 // vad: 'off' (cortes curtos, pega grito/fala sobre barulho) ou 'low' (vídeos longos).
 export async function transcribe(input, outBase, { lang, model, cpu, vad = 'off' } = {}) {
   const w = whisperConfig();
-  if (!w.python) falhar('Whisper não configurado. Instale em Ajustes → Ferramentas (ou ajuste whisper.python: o python.exe do ambiente do Whisper).');
+  if (!w.python) falhar(`Whisper não configurado. Instale ${contexto().comoInstalar} (ou ajuste whisper.python: o python.exe do ambiente do Whisper).`);
   if (!fs.existsSync(w.python)) falhar(`Whisper não instalado (não achei ${w.python}). Veja o ajuste whisper.python.`);
   const args = [
     SCRIPT, input, '--out', outBase,
@@ -36,6 +36,7 @@ export async function transcribe(input, outBase, { lang, model, cpu, vad = 'off'
   if (lang && lang !== true) args.push('--lang', String(lang));
   if (cpu) args.push('--cpu');
   ensureDir(path.join(w.home, 'tmp'));
+  if (w.modelsDir && !fs.readdirSync(ensureDir(w.modelsDir)).length) contexto().aviso('Primeira transcrição: baixando o modelo do Whisper (até 1,6 GB)...');
   // Cache do HuggingFace e temporários ficam na pasta do Whisper, não no disco do sistema.
   const env = {
     ...process.env,

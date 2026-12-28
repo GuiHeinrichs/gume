@@ -57,6 +57,10 @@ npm run dev
 
 `npm run conferir` runs lint, type checks and tests. The engine in `engine/` is plain JavaScript and also runs from the command line through `scripts/`.
 
+## Command line
+
+`node cli/gume.mjs` finds moments, builds the cut and runs the radar without opening the window. Add `--json` for scripts and agents. Messages are in Portuguese for now; see the [guide](cli/README.md).
+
 ## Privacy and responsible use
 
 - Videos, database and chats stay on your PC. What the AI needs to read (text and video frames) goes straight from your PC to the Anthropic API. The key is encrypted by Windows.

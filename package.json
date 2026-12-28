@@ -22,6 +22,8 @@
     "conferir": "npm run lint && npm run typecheck && npm test",
     "test:e2e": "electron-vite build && node tests/e2e/app.e2e.mjs",
     "empacotar": "electron-vite build && electron-builder --dir",
+    "cli": "node cli/gume.mjs",
+    "cli:pacote": "node scripts/pacote-cli.mjs",
     "instalador": "electron-vite build && electron-builder",
     "test:instalado": "node tests/e2e/instalado.e2e.mjs"
   },

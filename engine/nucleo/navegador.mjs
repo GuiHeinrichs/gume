@@ -5,7 +5,6 @@
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { chromium } from 'playwright-core';
 import { contexto, falhar, ensureDir } from './index.mjs';
 
 // O Chrome dos ajustes; sem ajuste (ou se o caminho não existe mais), o instalado num dos lugares de sempre (para todos, ou só para o usuário).
@@ -57,7 +56,7 @@ export async function abrirNavegador(urlInicial = 'about:blank') {
   const { chrome, perfil, porta } = cfgPublicar();
   if (!(await portaAtiva(porta))) {
     if (!perfil) falhar('Perfil do Chrome de publicação não configurado (ajuste publicar.perfil: uma pasta só para a sessão do TikTok).');
-    if (!fs.existsSync(chrome)) falhar(chrome ? `Chrome não encontrado em ${chrome} (ajuste publicar.chrome)` : 'Chrome não encontrado. Instale em Ajustes → Ferramentas.');
+    if (!fs.existsSync(chrome)) falhar(chrome ? `Chrome não encontrado em ${chrome} (ajuste publicar.chrome)` : 'Chrome não encontrado. Instale ' + contexto().comoInstalar + '.');
     ensureDir(perfil);
     const args = [
       `--user-data-dir=${perfil}`,
@@ -72,6 +71,8 @@ export async function abrirNavegador(urlInicial = 'about:blank') {
     for (let i = 0; i < 60 && !(await portaAtiva(porta)); i++) await espera(500);
     if (!(await portaAtiva(porta))) falhar(`O Chrome abriu, mas não respondeu na porta ${porta}.`);
   }
+  // só aqui: a linha de comando usa o resto do motor sem precisar do Playwright
+  const { chromium } = await import('playwright-core');
   const browser = await chromium.connectOverCDP(`http://127.0.0.1:${porta}`);
   const context = browser.contexts()[0];
   return { browser, context };
