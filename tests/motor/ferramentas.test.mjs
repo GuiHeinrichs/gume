@@ -4,7 +4,7 @@ import path from 'node:path';
 import { afterAll, describe, expect, it, vi } from 'vitest';
 import { criarContexto, entrada } from '../../engine/nucleo/index.mjs';
 import { diagnostico } from '../../engine/nucleo/diagnostico.mjs';
-import { instalarFerramentas } from '../../engine/nucleo/instalar.mjs';
+import { conferirEspaco, instalarFerramentas } from '../../engine/nucleo/instalar.mjs';
 import { acharChrome, cfgPublicar } from '../../engine/nucleo/navegador.mjs';
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gume-ferramentas-'));
@@ -42,6 +42,13 @@ describe('diagnóstico e instalação', () => {
     const { itens } = await diagnostico({}, criarContexto({ raiz: tmp }));
     expect(itens.filter((i) => i.opcional).map((i) => i.nome)).toEqual(['Dublagem']);
     expect(itens.filter((i) => !i.instalavel).map((i) => i.nome)).toEqual(['Dublagem']);
+  });
+
+  it('não começa a instalar o Whisper sem espaço no disco', () => {
+    const GB = 1024 ** 3;
+    expect(() => conferirEspaco(tmp, true, 3.2 * GB)).toThrow('3,2 GB livres');
+    expect(() => conferirEspaco(tmp, true, 6 * GB)).not.toThrow();
+    expect(() => conferirEspaco(tmp, false, 3.2 * GB)).not.toThrow();
   });
 
   it.runIf(process.platform === 'win32')('com tudo no lugar, não instala nada', async () => {

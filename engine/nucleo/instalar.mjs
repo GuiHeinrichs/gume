@@ -54,6 +54,15 @@ async function temNvidia() {
   }
 }
 
+const GB = 1024 ** 3;
+
+// Ambiente + modelo, com folga: com as bibliotecas da NVIDIA o ambiente passa de 2 GB, e o modelo tem 1,6 GB.
+export function conferirEspaco(pasta, gpu, livre = fs.statfsSync(pasta).bavail * fs.statfsSync(pasta).bsize) {
+  const precisa = gpu ? 5 : 3;
+  if (livre >= precisa * GB) return;
+  falhar(`Pouco espaço em ${path.parse(path.resolve(pasta)).root}: o Whisper precisa de uns ${precisa} GB e há ${(livre / GB).toFixed(1).replace('.', ',')} GB livres. Libere espaço ou use uma pasta em outro disco.`);
+}
+
 // → { python, home }: o que vai para os ajustes do Whisper. O modelo é baixado na primeira transcrição.
 async function instalarWhisper(home, ctx) {
   const python = path.join(home, 'venv', 'Scripts', 'python.exe');
@@ -61,6 +70,8 @@ async function instalarWhisper(home, ctx) {
   for (const sub of ['models', 'hf', 'tmp']) ensureDir(path.join(home, sub));
   if (fs.existsSync(python) && (await importar()).code === 0) return { python, home };
 
+  const gpu = await temNvidia();
+  conferirEspaco(home, gpu);
   ctx.progresso(null, 'Preparando o instalador do Python (uv)');
   await instalarPacote('uv');
   const uv = findBin('uv');
@@ -78,7 +89,6 @@ async function instalarWhisper(home, ctx) {
   let r = await run(uv, ['venv', '--clear', '--managed-python', '--python', PYTHON, path.join(home, 'venv')], { env });
   if (r.code !== 0) falhar(`Não consegui criar o ambiente Python.\n${fimDe(r)}`);
 
-  const gpu = await temNvidia();
   ctx.progresso(null, gpu ? 'Baixando o Whisper e as bibliotecas da placa NVIDIA (mais de 1 GB)' : 'Baixando o Whisper');
   const pacotes = ['faster-whisper', ...(gpu ? ['nvidia-cublas-cu12', 'nvidia-cudnn-cu12>=9,<10'] : [])];
   r = await run(uv, ['pip', 'install', '--python', python, ...pacotes], { env });

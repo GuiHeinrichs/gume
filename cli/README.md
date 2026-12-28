@@ -27,7 +27,7 @@ O corte sai em `gume-cortes/`, com uma prévia em imagem e a legenda em `.srt`.
 
 | Comando | O que faz |
 | --- | --- |
-| `gume instalar` | Instala ffmpeg, yt-dlp e Whisper. Com `--conferir`, só mostra o que falta |
+| `gume instalar` | Instala ffmpeg, yt-dlp e Whisper. Com `--conferir`, só mostra o que falta; com `--pasta`, põe o Whisper (até 4 GB com o modelo) em outro disco |
 | `gume momentos <link ou arquivo>` | Lista os melhores trechos por mais repetidos, volume, chat e fala |
 | `gume cortar <link ou arquivo>` | Gera o vertical com gancho e legenda |
 | `gume radar --query "tema"` | Mostra o que está subindo no YouTube Shorts e no TikTok |

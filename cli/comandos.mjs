@@ -74,22 +74,25 @@ const aspas = (s) => (/^[\w:./\\-]+$/.test(s) ? s : `"${s}"`);
 const COMANDOS = {
   instalar: {
     resumo: 'Instala o que falta: ffmpeg, yt-dlp e Whisper',
-    uso: 'gume instalar [--conferir] [--sem-whisper]',
+    uso: 'gume instalar [--conferir] [--sem-whisper] [--pasta D:\\Gume\\cli]',
     ajuda: `  --conferir      só mostra o que está instalado, sem mudar nada
   --sem-whisper   não instala o Whisper (com placa NVIDIA, ele baixa mais de 1 GB)
+  --pasta PASTA   onde instalar o Whisper, que ocupa até 4 GB com o modelo
 
 A instalação automática funciona no Windows, pelo winget.`,
-    opcoes: { conferir: liga, 'sem-whisper': liga },
+    opcoes: { conferir: liga, 'sem-whisper': liga, pasta: texto },
     async rodar({ valores, posicionais, ctx, config }) {
       if (posicionais.length) falhar('O comando instalar não recebe argumentos.');
       const so = valores['sem-whisper'] ? FERRAMENTAS.filter((n) => n !== 'Whisper') : FERRAMENTAS;
       let feito = { instaladas: [], falhas: [], whisper: null };
       if (!valores.conferir) {
-        feito = await instalarFerramentas({ pasta: path.join(pastaDaCli(), 'ferramentas'), so }, ctx);
+        feito = await instalarFerramentas({ pasta: path.resolve(valores.pasta || path.join(pastaDaCli(), 'ferramentas')), so }, ctx);
         if (feito.whisper) {
           config.whisper = { ...config.whisper, ...feito.whisper };
           gravarConfig(config);
           ctx.config = comPadroes(config);
+        } else if (valores.pasta && config.whisper?.home && fs.existsSync(config.whisper.python || '')) {
+          ctx.aviso(`O Whisper já está em ${config.whisper.home}. Para mudar de lugar, apague essa pasta e rode de novo.`);
         }
       }
       const itens = (await diagnostico({}, ctx)).itens

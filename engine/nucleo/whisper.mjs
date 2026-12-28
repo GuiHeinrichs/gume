@@ -36,6 +36,7 @@ export async function transcribe(input, outBase, { lang, model, cpu, vad = 'off'
   if (lang && lang !== true) args.push('--lang', String(lang));
   if (cpu) args.push('--cpu');
   ensureDir(path.join(w.home, 'tmp'));
+  if (w.modelsDir && !fs.readdirSync(ensureDir(w.modelsDir)).length) contexto().aviso('Primeira transcrição: baixando o modelo do Whisper (até 1,6 GB)...');
   // Cache do HuggingFace e temporários ficam na pasta do Whisper, não no disco do sistema.
   const env = {
     ...process.env,
