@@ -12,6 +12,28 @@ import {
 import { transcribe, whisperAvailable } from '../nucleo/whisper.mjs';
 import { robustZ, movingSum, movingAvg, avg, nearest, parseChat } from './sinais.mjs';
 
+// Regex que acha a palavra inteira: "mano" conta em "e aí, mano!", mas não em "humano".
+// \b não entende acento, por isso \p{L}. Reação esticada continua contando: "manooo", "kkkkkkkk".
+function regexPalavra(palavra) {
+  const escapar = (s) => s.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&');
+  const p = palavra.toLowerCase();
+  const letra = '[\\p{L}\\p{M}]';
+  const silaba = p.match(/^(\p{L}{1,2}?)\1+$/u)?.[1];
+  let miolo = escapar(p);
+  if (silaba) {
+    miolo += `(?:${silaba})*`;
+    // risada cortada no meio da sílaba: "ahahaha", "hahahah"
+    if (silaba.length > 1) miolo = `${silaba[1]}?${miolo}${silaba[0]}?`;
+  }
+  // [risos] e afins não precisam de espaço em volta
+  // risada de três sílabas ou mais não aparece dentro de palavra comum: conta em "muahahaha" e "kkkkkj"
+  const risada = silaba && p.length / silaba.length >= 3;
+  if (!silaba && /\p{L}$/u.test(p)) miolo += '+';
+  const antes = !risada && /^\p{L}/u.test(p) ? `(?<!${letra})` : '';
+  const depois = !risada && /[\p{L}\p{M}]$/u.test(p) ? `(?!${letra})` : '';
+  return new RegExp(antes + miolo + depois, 'u');
+}
+
 // Sinais por segundo (0..1) e candidatos a corte. Puro: recebe o que foi medido e devolve o que vale cortar.
 // O comando momentos e a tela Momentos do app usam o mesmo cálculo.
 export function acharCandidatos({ duration, heatmap, levels, chatTimes, subs, chapters, cfg, maxC, pre, post }) {
@@ -45,10 +67,10 @@ export function acharCandidatos({ duration, heatmap, levels, chatTimes, subs, ch
 
   if (subs.lines.length) {
     const kw = new Float32Array(N);
-    const keys = cfg.keywords.map((k) => k.toLowerCase());
+    const keys = cfg.keywords.map(regexPalavra);
     for (const l of subs.lines) {
       const t = l.text.toLowerCase();
-      const hits = keys.filter((k) => t.includes(k)).length + (/[A-ZÁÉÍÓÚÃÕÇ]{4,}.*[!?]|!{2,}/.test(l.text) ? 1 : 0);
+      const hits = keys.filter((k) => k.test(t)).length + (/[A-ZÁÉÍÓÚÃÕÇ]{4,}.*[!?]|!{2,}/.test(l.text) ? 1 : 0);
       if (!hits) continue;
       for (let s = Math.floor(l.start); s <= Math.min(N - 1, Math.ceil(l.end)); s++) kw[s] = Math.min(1, kw[s] + 0.5 * hits);
     }

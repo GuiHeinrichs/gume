@@ -53,6 +53,23 @@ describe('candidatos a corte', () => {
     expect(c.trecho).toContain('MEU DEUS');
   });
 
+  it('conta a palavra de reação inteira, não um pedaço de outra palavra', () => {
+    const keywords = ['meu deus', 'não acredito', 'mano', 'bro', 'caralho', 'porra', 'kkkk', 'hahaha', "let's go", '[risos]'];
+    const pontos = (text) => acharCandidatos({
+      duration: 10, heatmap: null, levels: null, chatTimes: null, subs: { lines: [{ start: 2, end: 4, text }] },
+      chapters: null, cfg: { keywords }, maxC: 1, pre: 2, post: 2,
+    }).signals.reacao[3];
+    for (const fala of [
+      'e aí mano', 'Mano, olha isso', 'meu deus do céu', 'eu não acredito', "let's go!",
+      'kkkk', 'kkkkkkkk', 'KKKKKKKKK', 'hahaha', 'hahahaha', 'ahahahah', '[risos]', 'foi[risos]assim',
+      'manooo', 'caralhooo', 'porraaa', 'muahahaha', 'hahahaaa', 'kkkkkj',
+    ]) expect(pontos(fala), fala).toBe(0.5);
+    for (const fala of ['o corpo humano', 'sobrou um lugar', 'manobra', 'manos', 'manó', 'kkk', 'meu deusinho', 'risos']) {
+      expect(pontos(fala), fala).toBe(0);
+    }
+    expect(pontos('mano, meu deus')).toBe(1);
+  });
+
   it('sem sinal nenhum não inventa candidato', () => {
     const r = acharCandidatos({ duration: 120, heatmap: null, levels: null, chatTimes: null, subs: { lines: [] }, chapters: null, cfg, maxC: 5, pre: 20, post: 25 });
     expect(r.names).toEqual([]);
