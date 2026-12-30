@@ -54,7 +54,7 @@ describe('candidatos a corte', () => {
   });
 
   it('conta a palavra de reação inteira, não um pedaço de outra palavra', () => {
-    const keywords = ['meu deus', 'não acredito', 'mano', 'bro', 'kkkk', 'hahaha', "let's go", '[risos]'];
+    const keywords = ['meu deus', 'não acredito', 'mano', 'bro', 'caralho', 'porra', 'kkkk', 'hahaha', "let's go", '[risos]'];
     const pontos = (text) => acharCandidatos({
       duration: 10, heatmap: null, levels: null, chatTimes: null, subs: { lines: [{ start: 2, end: 4, text }] },
       chapters: null, cfg: { keywords }, maxC: 1, pre: 2, post: 2,
@@ -62,8 +62,9 @@ describe('candidatos a corte', () => {
     for (const fala of [
       'e aí mano', 'Mano, olha isso', 'meu deus do céu', 'eu não acredito', "let's go!",
       'kkkk', 'kkkkkkkk', 'KKKKKKKKK', 'hahaha', 'hahahaha', 'ahahahah', '[risos]', 'foi[risos]assim',
+      'manooo', 'caralhooo', 'porraaa', 'muahahaha', 'hahahaaa', 'kkkkkj',
     ]) expect(pontos(fala), fala).toBe(0.5);
-    for (const fala of ['o corpo humano', 'sobrou um lugar', 'manobra', 'manó', 'kkk', 'meu deusinho', 'risos']) {
+    for (const fala of ['o corpo humano', 'sobrou um lugar', 'manobra', 'manos', 'manó', 'kkk', 'meu deusinho', 'risos']) {
       expect(pontos(fala), fala).toBe(0);
     }
     expect(pontos('mano, meu deus')).toBe(1);

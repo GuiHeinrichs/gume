@@ -13,7 +13,7 @@ import { transcribe, whisperAvailable } from '../nucleo/whisper.mjs';
 import { robustZ, movingSum, movingAvg, avg, nearest, parseChat } from './sinais.mjs';
 
 // Regex que acha a palavra inteira: "mano" conta em "e aí, mano!", mas não em "humano".
-// \b não entende acento, por isso \p{L}. Risada continua contando mais longa que na lista ("kkkk" em "kkkkkkkk").
+// \b não entende acento, por isso \p{L}. Reação esticada continua contando: "manooo", "kkkkkkkk".
 function regexPalavra(palavra) {
   const escapar = (s) => s.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&');
   const p = palavra.toLowerCase();
@@ -26,8 +26,11 @@ function regexPalavra(palavra) {
     if (silaba.length > 1) miolo = `${silaba[1]}?${miolo}${silaba[0]}?`;
   }
   // [risos] e afins não precisam de espaço em volta
-  const antes = /^\p{L}/u.test(p) ? `(?<!${letra})` : '';
-  const depois = /[\p{L}\p{M}]$/u.test(p) ? `(?!${letra})` : '';
+  // risada de três sílabas ou mais não aparece dentro de palavra comum: conta em "muahahaha" e "kkkkkj"
+  const risada = silaba && p.length / silaba.length >= 3;
+  if (!silaba && /\p{L}$/u.test(p)) miolo += '+';
+  const antes = !risada && /^\p{L}/u.test(p) ? `(?<!${letra})` : '';
+  const depois = !risada && /[\p{L}\p{M}]$/u.test(p) ? `(?!${letra})` : '';
   return new RegExp(antes + miolo + depois, 'u');
 }
 
